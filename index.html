@@ -1,0 +1,2644 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LungCare TH - แอปพลิเคชันพัฒนาและฟื้นฟูสมรรถภาพปอด</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt for crisp Thai UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            200: '#99f6e4',
+                            300: '#5eead4',
+                            400: '#2dd4bf',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                            800: '#115e59',
+                            900: '#134e4a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom styles for smooth animations, breathing rings, and game elements */
+        body {
+            font-family: 'Prompt', 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none;
+        }
+
+        /* Breathing orb animation transitions */
+        .breath-orb {
+            transition: transform 0.25s linear, box-shadow 0.4s ease, background 0.4s ease;
+            will-change: transform;
+        }
+
+        .breath-ring {
+            transition: stroke-dashoffset 0.1s linear, stroke 0.4s ease;
+        }
+
+        /* Subtle floating animation for decorative clouds */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: floatSlow 4s ease-in-out infinite;
+        }
+
+        /* Custom sleek scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Prevent text selection on game hold button */
+        .no-select {
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        /* Tab transition */
+        .tab-panel {
+            animation: fadeIn 0.28s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col md:flex-row">
+
+    <!-- ==================== DESKTOP SIDEBAR ==================== -->
+    <aside class="hidden md:flex md:flex-col md:w-64 lg:w-72 bg-white border-r border-slate-200/80 h-screen sticky top-0 z-30 shadow-sm">
+        <!-- Brand Header -->
+        <div class="p-6 flex items-center gap-3 border-b border-slate-100">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-500 to-sky-500 flex items-center justify-center text-white shadow-md shadow-brand-500/25">
+                <i class="fa-solid fa-lungs text-xl"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-lg text-slate-900 leading-tight">LungCare TH</h1>
+                <p class="text-xs text-slate-500">ผู้ช่วยพัฒนาสมรรถภาพปอด</p>
+            </div>
+        </div>
+
+        <!-- Navigation Menu -->
+        <nav class="flex-1 p-4 space-y-1.5 overflow-y-auto">
+            <button onclick="switchTab('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium transition-all">
+                <i class="fa-solid fa-house w-5 text-center text-base"></i>
+                <span>หน้าหลัก</span>
+            </button>
+            <button onclick="switchTab('breathe')" data-nav="breathe" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium transition-all">
+                <i class="fa-solid fa-wind w-5 text-center text-base"></i>
+                <span>ฝึกหายใจ (Guided)</span>
+            </button>
+            <button onclick="switchTab('game')" data-nav="game" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium transition-all">
+                <i class="fa-solid fa-gamepad w-5 text-center text-base"></i>
+                <span>ทดสอบปอด & เกมเป่าลม</span>
+            </button>
+            <button onclick="switchTab('stats')" data-nav="stats" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium transition-all">
+                <i class="fa-solid fa-chart-line w-5 text-center text-base"></i>
+                <span>สถิติและพัฒนาการ</span>
+            </button>
+            <button onclick="switchTab('knowledge')" data-nav="knowledge" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium transition-all">
+                <i class="fa-solid fa-book-medical w-5 text-center text-base"></i>
+                <span>คลังความรู้ดูแลปอด</span>
+            </button>
+        </nav>
+
+        <!-- Sidebar Footer: User Profile Summary & Security Badge -->
+        <div class="p-4 border-t border-slate-100 space-y-3">
+            <button onclick="openProfileModal()" class="w-full flex items-center gap-3 p-3 rounded-2xl bg-slate-50 hover:bg-brand-50/70 border border-slate-200/60 transition-all text-left">
+                <div class="w-10 h-10 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center font-bold text-sm shrink-0" id="sidebar-avatar">
+                    ส
+                </div>
+                <div class="min-w-0 flex-1">
+                    <p class="text-sm font-semibold text-slate-800 truncate" id="sidebar-username">คุณสมชาย ใจดี</p>
+                    <p class="text-xs text-slate-500 truncate" id="sidebar-goal">ฟื้นฟูและเพิ่มความจุปอด</p>
+                </div>
+                <i class="fa-solid fa-sliders text-slate-400 text-xs"></i>
+            </button>
+            <button onclick="openSecurityModal()" id="sidebar-turso-btn" class="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200/70 text-xs font-semibold transition-colors">
+                <span id="sidebar-turso-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                <i class="fa-solid fa-database"></i>
+                <span id="sidebar-turso-label">เชื่อมต่อ Turso DB</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- ==================== MOBILE TOP HEADER ==================== -->
+    <header class="md:hidden sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-sky-500 flex items-center justify-center text-white shadow-sm">
+                <i class="fa-solid fa-lungs text-base"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-base text-slate-900 leading-none">LungCare TH</h1>
+                <span class="text-[11px] text-slate-500">พัฒนาสมรรถภาพปอด</span>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <button onclick="openSecurityModal()" aria-label="เชื่อมต่อ Turso DB และความปลอดภัย" class="relative w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center border border-emerald-200/60">
+                <i class="fa-solid fa-database text-sm"></i>
+                <span id="mobile-turso-dot" class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-slate-400 border-2 border-white"></span>
+            </button>
+            <button onclick="openProfileModal()" aria-label="โปรไฟล์ผู้ใช้" class="w-9 h-9 rounded-xl bg-brand-50 text-brand-700 font-bold text-sm flex items-center justify-center border border-brand-200" id="mobile-avatar">
+                ส
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-5 pb-24 md:pb-10 overflow-x-hidden">
+
+        <!-- =========================================================
+             TAB 1: DASHBOARD (หน้าหลัก)
+        ========================================================== -->
+        <section id="tab-dashboard" class="tab-panel space-y-6">
+            <!-- Hero Greeting Card -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 via-teal-600 to-sky-600 p-6 sm:p-8 text-white shadow-lg shadow-brand-600/20">
+                <div class="absolute -right-8 -top-8 w-44 h-44 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+                <div class="absolute right-12 bottom-0 w-32 h-32 bg-sky-300/15 rounded-full blur-xl pointer-events-none"></div>
+
+                <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                    <div class="space-y-2 max-w-lg">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-medium">
+                            <i class="fa-solid fa-fire text-amber-300"></i>
+                            <span>ฝึกต่อเนื่อง <strong id="dash-streak">4</strong> วันติดกัน</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">สวัสดี, <span id="dash-username">คุณสมชาย</span> 👋</h2>
+                        <p class="text-brand-50 text-sm sm:text-base leading-relaxed">
+                            เป้าหมายวันนี้: ฝึกบริหารปอดอย่างน้อย <strong class="text-white">5 นาที</strong> เพื่อเพิ่มความแข็งแรงของกล้ามเนื้อกระบังลมและขยายความจุปอด
+                        </p>
+                        <div class="pt-2 flex flex-wrap gap-3">
+                            <button onclick="switchTab('breathe')" class="px-5 py-2.5 rounded-xl bg-white text-brand-700 font-semibold text-sm shadow-md hover:bg-brand-50 active:scale-95 transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-play"></i>
+                                <span>เริ่มฝึกหายใจเลย</span>
+                            </button>
+                            <button onclick="switchTab('game')" class="px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-sm text-white font-medium text-sm border border-white/25 active:scale-95 transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-wind"></i>
+                                <span>เล่นเกมเป่ากังหัน</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Daily Progress Ring -->
+                    <div class="flex items-center sm:flex-col justify-between sm:justify-center bg-white/10 backdrop-blur-md rounded-2xl p-4 sm:p-5 border border-white/20 shrink-0 min-w-[140px]">
+                        <div class="relative w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center">
+                            <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="42" stroke="rgba(255,255,255,0.2)" stroke-width="8" fill="none"></circle>
+                                <circle id="dash-goal-ring" cx="50" cy="50" r="42" stroke="#ffffff" stroke-width="8" stroke-linecap="round" fill="none" stroke-dasharray="264" stroke-dashoffset="105"></circle>
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                <span class="text-lg sm:text-xl font-bold leading-none" id="dash-goal-pct">60%</span>
+                                <span class="text-[10px] text-brand-100 mt-0.5">เป้าหมายวันนี้</span>
+                            </div>
+                        </div>
+                        <div class="sm:text-center sm:mt-2 pl-4 sm:pl-0">
+                            <p class="text-xs text-brand-100">ฝึกแล้ววันนี้</p>
+                            <p class="text-base font-bold"><span id="dash-today-mins">3.0</span> / 5 นาที</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Key Metrics Summary Grid -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/70 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-medium text-slate-500">สถิติกลั้นหายใจสูงสุด</span>
+                        <div class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-sm">
+                            <i class="fa-solid fa-stopwatch"></i>
+                        </div>
+                    </div>
+                    <p class="text-2xl font-bold text-slate-900"><span id="dash-best-hold">38.5</span> <span class="text-xs font-normal text-slate-500">วิ</span></p>
+                    <p class="text-[11px] text-emerald-600 mt-1 flex items-center gap-1"><i class="fa-solid fa-arrow-trend-up"></i> ระดับดี</p>
+                </div>
+
+                <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/70 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-medium text-slate-500">พลังเป่าสูงสุด (Peak)</span>
+                        <div class="w-8 h-8 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center text-sm">
+                            <i class="fa-solid fa-gauge-high"></i>
+                        </div>
+                    </div>
+                    <p class="text-2xl font-bold text-slate-900"><span id="dash-best-pef">420</span> <span class="text-xs font-normal text-slate-500">L/m</span></p>
+                    <p class="text-[11px] text-slate-500 mt-1">เกณฑ์อ้างอิง: <span id="dash-ref-pef">400-520</span></p>
+                </div>
+
+                <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/70 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-medium text-slate-500">ระดับความเหนื่อยล่าสุด</span>
+                        <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-sm">
+                            <i class="fa-solid fa-heart-pulse"></i>
+                        </div>
+                    </div>
+                    <p class="text-2xl font-bold text-slate-900"><span id="dash-last-borg">3</span> <span class="text-xs font-normal text-slate-500">/ 10</span></p>
+                    <p class="text-[11px] text-slate-500 mt-1" id="dash-borg-label">เหนื่อยปานกลาง (Borg)</p>
+                </div>
+
+                <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/70 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-medium text-slate-500">จำนวนครั้งที่ฝึกทั้งหมด</span>
+                        <div class="w-8 h-8 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center text-sm">
+                            <i class="fa-solid fa-medal"></i>
+                        </div>
+                    </div>
+                    <p class="text-2xl font-bold text-slate-900"><span id="dash-total-sessions">6</span> <span class="text-xs font-normal text-slate-500">ครั้ง</span></p>
+                    <p class="text-[11px] text-violet-600 mt-1">ปลดล็อก 2 เหรียญแล้ว</p>
+                </div>
+            </div>
+
+            <!-- Personalized Plan & Quick Actions -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                <!-- Recommended Daily Program -->
+                <div class="lg:col-span-2 bg-white rounded-3xl border border-slate-200/70 p-5 sm:p-6 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-base sm:text-lg">ตารางฝึกเฉพาะบุคคลวันนี้</h3>
+                            <p class="text-xs text-slate-500">ปรับตามข้อมูลสุขภาพ: <span id="dash-condition-badge" class="text-brand-600 font-medium">บุคคลทั่วไป / ป้องกัน PM 2.5</span></p>
+                        </div>
+                        <button onclick="openProfileModal()" class="text-xs font-medium text-brand-600 hover:underline">ปรับข้อมูล</button>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div onclick="startPresetBreathing('diaphragmatic')" class="cursor-pointer group flex items-center gap-4 p-4 rounded-2xl bg-slate-50 hover:bg-brand-50/70 border border-slate-200/60 hover:border-brand-200 transition-all">
+                            <div class="w-12 h-12 rounded-2xl bg-brand-100 text-brand-600 flex items-center justify-center text-xl shrink-0 group-hover:scale-105 transition-transform">
+                                <i class="fa-solid fa-lungs"></i>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <h4 class="font-semibold text-sm sm:text-base text-slate-900 truncate">หายใจด้วยกระบังลม (Diaphragmatic)</h4>
+                                    <span class="px-2 py-0.5 rounded-full bg-brand-100 text-brand-700 text-[10px] font-semibold shrink-0">แนะนำ</span>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-0.5">เข้า 4 วิ • ออก 6 วิ — ขยายปอดส่วนล่าง เพิ่มออกซิเจน</p>
+                            </div>
+                            <div class="w-9 h-9 rounded-full bg-white shadow-sm flex items-center justify-center text-brand-600 group-hover:bg-brand-600 group-hover:text-white transition-colors shrink-0">
+                                <i class="fa-solid fa-chevron-right text-xs"></i>
+                            </div>
+                        </div>
+
+                        <div onclick="startPresetBreathing('pursed')" class="cursor-pointer group flex items-center gap-4 p-4 rounded-2xl bg-slate-50 hover:bg-sky-50/70 border border-slate-200/60 hover:border-sky-200 transition-all">
+                            <div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center text-xl shrink-0 group-hover:scale-105 transition-transform">
+                                <i class="fa-solid fa-wind"></i>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <h4 class="font-semibold text-sm sm:text-base text-slate-900 truncate">หายใจห่อปากต้านลม (Pursed-Lip)</h4>
+                                <p class="text-xs text-slate-500 mt-0.5">เข้า 2 วิ • ออก 4 วิ — ลดอาการเหนื่อยหอบ เปิดหลอดลม</p>
+                            </div>
+                            <div class="w-9 h-9 rounded-full bg-white shadow-sm flex items-center justify-center text-sky-600 group-hover:bg-sky-600 group-hover:text-white transition-colors shrink-0">
+                                <i class="fa-solid fa-chevron-right text-xs"></i>
+                            </div>
+                        </div>
+
+                        <div onclick="switchTab('game')" class="cursor-pointer group flex items-center gap-4 p-4 rounded-2xl bg-slate-50 hover:bg-amber-50/70 border border-slate-200/60 hover:border-amber-200 transition-all">
+                            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl shrink-0 group-hover:scale-105 transition-transform">
+                                <i class="fa-solid fa-fan"></i>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <h4 class="font-semibold text-sm sm:text-base text-slate-900 truncate">มินิเกมเป่ากังหันลม (Mic Peak Flow)</h4>
+                                <p class="text-xs text-slate-500 mt-0.5">เป่าลมต่อเนื่อง 5-10 วินาทีเพื่อบริหารกล้ามเนื้อหายใจออก</p>
+                            </div>
+                            <div class="w-9 h-9 rounded-full bg-white shadow-sm flex items-center justify-center text-amber-600 group-hover:bg-amber-600 group-hover:text-white transition-colors shrink-0">
+                                <i class="fa-solid fa-chevron-right text-xs"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Daily Air Quality & Reminder Card -->
+                <div class="space-y-4">
+                    <div class="bg-white rounded-3xl border border-slate-200/70 p-5 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                                <i class="fa-solid fa-bell text-brand-500"></i>
+                                แจ้งเตือนเวลาฝึกประจำวัน
+                            </h3>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="reminder-toggle" checked onchange="toggleReminder()" class="sr-only peer">
+                                <div class="w-10 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand-500"></div>
+                            </label>
+                        </div>
+                        <div class="flex items-center justify-between bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-100">
+                            <span class="text-xs text-slate-600">รอบเช้า / เย็น</span>
+                            <span class="text-xs font-semibold text-brand-700" id="reminder-status">08:00 น. & 19:30 น.</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-gradient-to-br from-amber-50 to-orange-50 rounded-3xl border border-amber-200/70 p-5 shadow-sm space-y-2.5">
+                        <div class="flex items-center gap-2 text-amber-800 font-bold text-sm">
+                            <i class="fa-solid fa-triangle-exclamation text-amber-500"></i>
+                            <span>ข้อควรระวังในการฝึกปอด</span>
+                        </div>
+                        <p class="text-xs text-amber-900/80 leading-relaxed">
+                            หากระหว่างฝึกมีอาการ <strong>เวียนศีรษะ หน้ามืด แน่นหน้าอก หรือเหนื่อยหอบผิดปกติ</strong> ให้หยุดพักทันที แอปนี้เป็นเครื่องมือช่วยฝึกเบื้องต้น ไม่สามารถทดแทนการวินิจฉัยของแพทย์ได้
+                        </p>
+                        <button onclick="switchTab('knowledge')" class="text-xs font-semibold text-amber-700 hover:text-amber-900 inline-flex items-center gap-1 pt-1">
+                            <span>อ่านวิธีรับมือฝุ่น PM 2.5 และสัญญาณเตือน</span>
+                            <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             TAB 2: GUIDED BREATHING (โปรแกรมฝึกหายใจ)
+        ========================================================== -->
+        <section id="tab-breathe" class="tab-panel hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900">โปรแกรมฝึกหายใจพร้อมตัวนำจังหวะ</h2>
+                    <p class="text-sm text-slate-500">เลือกท่าฝึกที่เหมาะกับร่างกาย หายใจตามวงกลมและจังหวะเสียง</p>
+                </div>
+                <!-- Sound Cue Toggle -->
+                <button onclick="toggleSound()" id="sound-toggle-btn" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-medium flex items-center gap-2 shadow-sm hover:bg-slate-50 transition-colors">
+                    <i class="fa-solid fa-volume-high text-brand-600" id="sound-icon"></i>
+                    <span id="sound-label">เสียงนำจังหวะ: เปิด</span>
+                </button>
+            </div>
+
+            <!-- Mode Selector Grid -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="breathing-mode-cards">
+                <!-- Rendered by JS -->
+            </div>
+
+            <!-- Interactive Breathing Visualizer Stage -->
+            <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-8 flex flex-col items-center">
+                <!-- Mode Description Banner -->
+                <div class="w-full max-w-xl text-center mb-6">
+                    <span id="active-mode-badge" class="inline-block px-3 py-1 rounded-full bg-brand-50 text-brand-700 text-xs font-semibold mb-2">
+                        เข้า 4 วิ • ออก 6 วิ
+                    </span>
+                    <h3 id="active-mode-title" class="text-lg sm:text-xl font-bold text-slate-900">หายใจด้วยกระบังลม (Diaphragmatic)</h3>
+                    <p id="active-mode-desc" class="text-xs sm:text-sm text-slate-500 mt-1">วางมือบนหน้าท้อง สูดลมเข้าทางจมูกให้ท้องป่อง แล้วค่อยๆ ผ่อนลมออกช้าๆ</p>
+                </div>
+
+                <!-- Circular Animated Lung Visualizer -->
+                <div class="relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center my-2">
+                    <!-- Outer Progress SVG Ring -->
+                    <svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 240 240">
+                        <circle cx="120" cy="120" r="108" stroke="#f1f5f9" stroke-width="10" fill="none"></circle>
+                        <circle id="breath-progress-ring" class="breath-ring" cx="120" cy="120" r="108" stroke="#14b8a6" stroke-width="10" stroke-linecap="round" fill="none" stroke-dasharray="678.58" stroke-dashoffset="678.58"></circle>
+                    </svg>
+
+                    <!-- Expanding/Contracting Glowing Orb -->
+                    <div id="breath-orb" class="breath-orb w-40 h-40 sm:w-44 sm:h-44 rounded-full bg-gradient-to-br from-brand-400 to-sky-500 shadow-xl shadow-brand-400/30 flex flex-col items-center justify-center text-white text-center p-4" style="transform: scale(0.75);">
+                        <i class="fa-solid fa-lungs text-2xl sm:text-3xl mb-1 opacity-90"></i>
+                        <div id="breath-phase-text" class="text-base sm:text-lg font-bold tracking-wide">พร้อมเริ่มฝึก</div>
+                        <div id="breath-countdown" class="text-3xl sm:text-4xl font-bold tabular-nums leading-tight mt-0.5">--</div>
+                    </div>
+                </div>
+
+                <!-- Cycle Counter & Controls -->
+                <div class="w-full max-w-md mt-6 space-y-5">
+                    <div class="flex items-center justify-between bg-slate-50 px-4 py-3 rounded-2xl border border-slate-100 text-sm">
+                        <div class="flex items-center gap-2">
+                            <span class="text-slate-500">รอบที่ฝึก:</span>
+                            <span class="font-bold text-slate-900"><span id="breath-cycle-current">0</span> / <span id="breath-cycle-total">4</span> รอบ</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs text-slate-500">ตั้งจำนวนรอบ:</span>
+                            <button onclick="adjustTargetCycles(-1)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 flex items-center justify-center">-</button>
+                            <button onclick="adjustTargetCycles(1)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 flex items-center justify-center">+</button>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons (Outside visualizer, generous touch targets) -->
+                    <div class="flex items-center justify-center gap-3">
+                        <button id="breath-start-btn" onclick="toggleBreathingSession()" class="flex-1 py-3.5 px-6 rounded-2xl bg-gradient-to-r from-brand-500 to-sky-500 hover:from-brand-600 hover:to-sky-600 text-white font-semibold text-base shadow-lg shadow-brand-500/25 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-play" id="breath-btn-icon"></i>
+                            <span id="breath-btn-label">เริ่มฝึกหายใจ</span>
+                        </button>
+                        <button onclick="resetBreathingSession()" aria-label="รีเซ็ต" class="py-3.5 px-5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-base active:scale-95 transition-all">
+                            <i class="fa-solid fa-rotate-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             TAB 3: LUNG TEST & BLOW GAME (ทดสอบปอด & เกมเป่าลม)
+        ========================================================== -->
+        <section id="tab-game" class="tab-panel hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900">ทดสอบสมรรถภาพปอด & เกมเป่าลม</h2>
+                    <p class="text-sm text-slate-500">วัดความอึดการกลั้นหายใจ หรือฝึกแรงเป่าลมด้วยไมโครโฟน</p>
+                </div>
+                <!-- Sub-tab switcher -->
+                <div class="inline-flex bg-slate-200/70 p-1 rounded-2xl self-start sm:self-auto">
+                    <button onclick="switchGameSubTab('windmill')" id="subtab-windmill-btn" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-brand-700 shadow-sm">
+                        <i class="fa-solid fa-fan mr-1.5"></i>เกมเป่ากังหันลม
+                    </button>
+                    <button onclick="switchGameSubTab('hold')" id="subtab-hold-btn" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                        <i class="fa-solid fa-stopwatch mr-1.5"></i>วัดกลั้นหายใจ
+                    </button>
+                </div>
+            </div>
+
+            <!-- SUB-TAB A: WINDMILL BLOW GAME & MIC TEST -->
+            <div id="subtab-windmill" class="space-y-5">
+                <!-- Game Canvas / Interactive Stage -->
+                <div class="relative overflow-hidden rounded-3xl bg-gradient-to-b from-sky-400 via-sky-200 to-emerald-100 border border-sky-200 shadow-md">
+                    <!-- Top HUD Bar -->
+                    <div class="relative z-10 p-4 flex flex-wrap items-center justify-between gap-2 bg-white/30 backdrop-blur-sm border-b border-white/40">
+                        <div class="flex items-center gap-3">
+                            <div class="px-3 py-1.5 rounded-xl bg-white/90 text-slate-800 text-xs font-semibold shadow-sm">
+                                <i class="fa-solid fa-star text-amber-500 mr-1"></i>คะแนน: <span id="game-score" class="text-brand-600 text-sm">0</span>
+                            </div>
+                            <div class="px-3 py-1.5 rounded-xl bg-white/90 text-slate-800 text-xs font-semibold shadow-sm">
+                                <i class="fa-solid fa-clock text-sky-500 mr-1"></i>เป่าต่อเนื่อง: <span id="game-duration" class="text-sky-600 text-sm">0.0</span> วิ
+                            </div>
+                        </div>
+                        <div class="px-3 py-1.5 rounded-xl bg-white/90 text-slate-800 text-xs font-semibold shadow-sm">
+                            แรงลมสูงสุด: <span id="game-peak-flow" class="text-emerald-600 text-sm">0</span> L/min
+                        </div>
+                    </div>
+
+                    <!-- Responsive Canvas for Sky, Clouds, Wind Particles & Windmill -->
+                    <div class="relative w-full h-72 sm:h-80" id="windmill-container">
+                        <canvas id="windmill-canvas" class="w-full h-full block"></canvas>
+                        <!-- Status pill inside sky -->
+                        <div id="mic-status-badge" class="absolute top-3 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-slate-900/60 backdrop-blur-md text-white text-xs font-medium whitespace-nowrap">
+                            พร้อมเป่าลม: กดเปิดไมโครโฟน หรือกดปุ่มจำลองค้างไว้
+                        </div>
+                    </div>
+
+                    <!-- Live Force Bar -->
+                    <div class="bg-white/95 backdrop-blur-md p-4 border-t border-slate-100">
+                        <div class="flex items-center justify-between text-xs font-medium mb-1.5">
+                            <span class="text-slate-600">ระดับแรงเป่าลมปัจจุบัน (Breath Force)</span>
+                            <span id="blow-force-pct" class="font-bold text-brand-600">0%</span>
+                        </div>
+                        <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                            <div id="blow-force-bar" class="h-full bg-gradient-to-r from-brand-400 via-sky-500 to-emerald-500 rounded-full transition-all duration-75" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Controls Outside Canvas (Centered Row with Bubble Styling) -->
+                <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-sm space-y-4">
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
+                        <!-- Real Microphone Button -->
+                        <button id="mic-toggle-btn" onclick="toggleMicrophone()" class="flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-brand-500 to-teal-600 hover:from-brand-600 hover:to-teal-700 text-white font-semibold text-sm sm:text-base shadow-lg shadow-brand-500/25 active:scale-95 transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-microphone" id="mic-btn-icon"></i>
+                            <span id="mic-btn-text">เปิดไมโครโฟนเพื่อเป่าลมจริง</span>
+                        </button>
+
+                        <!-- Fallback Touch/Mouse Hold Simulation Button -->
+                        <button id="sim-blow-btn"
+                            onmousedown="startSimBlow(event)" onmouseup="stopSimBlow()" onmouseleave="stopSimBlow()"
+                            ontouchstart="startSimBlow(event)" ontouchend="stopSimBlow()" ontouchcancel="stopSimBlow()"
+                            class="no-select flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-600 hover:to-indigo-600 text-white font-semibold text-sm sm:text-base shadow-lg shadow-sky-500/25 active:scale-95 transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-wind"></i>
+                            <span>กดค้างเพื่อจำลองการเป่าลม</span>
+                        </button>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+                        <p class="text-xs text-slate-500">
+                            <i class="fa-solid fa-circle-info text-sky-500 mr-1"></i>
+                            เคล็ดลับ: สูดลมเข้าลึกๆ แล้วเป่าลมออกยาวๆ สม่ำเสมอให้กังหันหมุนเร็วที่สุด
+                        </p>
+                        <div class="flex items-center gap-2">
+                            <button onclick="resetWindmillGame()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">
+                                ล้างคะแนน
+                            </button>
+                            <button onclick="saveWindmillResult()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold shadow-sm transition-colors flex items-center gap-1.5">
+                                <i class="fa-solid fa-floppy-disk"></i>
+                                <span>บันทึกผลลงสถิติ</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUB-TAB B: BREATH-HOLD BASELINE TEST -->
+            <div id="subtab-hold" class="hidden bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-sm flex flex-col items-center text-center space-y-6">
+                <div class="max-w-md space-y-1.5">
+                    <span class="inline-block px-3 py-1 rounded-full bg-sky-50 text-sky-700 text-xs font-semibold">Baseline Lung Endurance Test</span>
+                    <h3 class="text-xl font-bold text-slate-900">แบบทดสอบกลั้นหายใจเบื้องต้น</h3>
+                    <p class="text-xs sm:text-sm text-slate-500">หายใจเข้าลึกๆ เต็มปอด กดปุ่มเริ่มเพื่อจับเวลา และกดหยุดทันทีที่เริ่มรู้สึกอยากหายใจ (ห้ามฝืนจนหน้ามืด)</p>
+                </div>
+
+                <!-- Stopwatch Visualizer -->
+                <div class="relative w-56 h-56 flex items-center justify-center">
+                    <div id="hold-pulse-bg" class="absolute inset-0 rounded-full bg-sky-100/70 transition-transform duration-500 scale-90"></div>
+                    <div class="relative z-10 w-44 h-44 rounded-full bg-white border-4 border-sky-400 shadow-lg flex flex-col items-center justify-center">
+                        <span class="text-xs font-medium text-slate-400">ระยะเวลา</span>
+                        <span id="hold-timer-display" class="text-4xl font-bold text-slate-900 tabular-nums my-1">00.0</span>
+                        <span class="text-xs font-semibold text-sky-600">วินาที</span>
+                    </div>
+                </div>
+
+                <!-- Evaluation Result Banner -->
+                <div id="hold-result-box" class="hidden w-full max-w-md p-4 rounded-2xl bg-brand-50 border border-brand-200 text-left">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-brand-700">ผลการประเมินเบื้องต้น</span>
+                        <span id="hold-rating-badge" class="px-2.5 py-0.5 rounded-full bg-brand-600 text-white text-xs font-bold">ดีเยี่ยม</span>
+                    </div>
+                    <p id="hold-rating-desc" class="text-xs text-slate-700 mt-1.5 leading-relaxed"></p>
+                </div>
+
+                <!-- Controls -->
+                <div class="flex flex-wrap items-center justify-center gap-3 w-full max-w-md">
+                    <button id="hold-action-btn" onclick="toggleHoldTest()" class="flex-1 py-3.5 px-6 rounded-2xl bg-gradient-to-r from-sky-500 to-brand-500 hover:from-sky-600 hover:to-brand-600 text-white font-semibold text-base shadow-lg shadow-sky-500/25 active:scale-95 transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-play" id="hold-btn-icon"></i>
+                        <span id="hold-btn-label">เริ่มจับเวลากลั้นหายใจ</span>
+                    </button>
+                    <button id="hold-save-btn" onclick="saveHoldResult()" class="hidden py-3.5 px-5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-semibold text-sm shadow-md active:scale-95 transition-all flex items-center gap-1.5">
+                        <i class="fa-solid fa-check"></i>
+                        <span>บันทึกผล</span>
+                    </button>
+                </div>
+
+                <!-- Reference Legend -->
+                <div class="grid grid-cols-3 gap-2 w-full max-w-md pt-2 border-t border-slate-100 text-[11px]">
+                    <div class="p-2 rounded-xl bg-amber-50 text-amber-800"><strong>&lt; 20 วิ</strong><br>ควรฝึกสม่ำเสมอ</div>
+                    <div class="p-2 rounded-xl bg-sky-50 text-sky-800"><strong>20 - 40 วิ</strong><br>เกณฑ์มาตรฐานดี</div>
+                    <div class="p-2 rounded-xl bg-emerald-50 text-emerald-800"><strong>&gt; 40 วิ</strong><br>ปอดแข็งแรงมาก</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             TAB 4: PROGRESS & ANALYTICS (สถิติและพัฒนาการ)
+        ========================================================== -->
+        <section id="tab-stats" class="tab-panel hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900">กราฟติดตามพัฒนาการสมรรถภาพปอด</h2>
+                    <p class="text-sm text-slate-500">วิเคราะห์แนวโน้มการฝึกและประวัติการทดสอบของคุณ</p>
+                </div>
+                <button onclick="openProfileModal()" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-semibold shadow-sm hover:bg-slate-50 flex items-center gap-2">
+                    <i class="fa-solid fa-user-pen text-brand-600"></i>
+                    <span>แก้ไขข้อมูลส่วนตัว</span>
+                </button>
+            </div>
+
+            <!-- Interactive SVG Progress Chart Card -->
+            <div class="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-sm space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base">แนวโน้มพลังเป่าลม (Peak Flow L/min) & เวลากลั้นหายใจ</h3>
+                        <p class="text-xs text-slate-500">เปรียบเทียบพัฒนาการล่าสุด 7 รายการ</p>
+                    </div>
+                    <div class="flex items-center gap-3 text-xs">
+                        <span class="flex items-center gap-1.5 text-slate-600"><span class="w-3 h-3 rounded-full bg-brand-500"></span>Peak Flow</span>
+                        <span class="flex items-center gap-1.5 text-slate-600"><span class="w-3 h-3 rounded-full bg-sky-500"></span>กลั้นหายใจ (วิ)</span>
+                    </div>
+                </div>
+
+                <!-- Responsive SVG Chart Container -->
+                <div class="w-full overflow-x-auto">
+                    <div id="stats-chart-container" class="min-w-[300px] w-full h-56 flex items-end justify-between gap-2 pt-6 pb-2 px-2">
+                        <!-- Rendered dynamically by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Badges / Achievements -->
+            <div class="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-sm space-y-4">
+                <h3 class="font-bold text-slate-900 text-base">เหรียญรางวัลความสำเร็จ (Gamification)</h3>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="badges-grid">
+                    <!-- Rendered dynamically by JS -->
+                </div>
+            </div>
+
+            <!-- Training & Test Logs History Table -->
+            <div class="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-sm space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-bold text-slate-900 text-base">ประวัติการฝึกและผลทดสอบล่าสุด</h3>
+                    <span class="text-xs text-slate-500" id="log-count-badge">6 รายการ</span>
+                </div>
+                <div class="space-y-2.5" id="history-log-list">
+                    <!-- Rendered dynamically by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             TAB 5: KNOWLEDGE HUB (คลังความรู้ดูแลปอด)
+        ========================================================== -->
+        <section id="tab-knowledge" class="tab-panel hidden space-y-6">
+            <div>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">คลังความรู้และการดูแลสุขภาพปอด</h2>
+                <p class="text-sm text-slate-500">คู่มือการหายใจ การป้องกันฝุ่น PM 2.5 และสัญญาณอันตรายที่ควรพบแพทย์</p>
+            </div>
+
+            <!-- Knowledge Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <article class="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-sm space-y-3">
+                    <div class="w-11 h-11 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-lungs-virus"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-900 text-base">เทคนิคการหายใจด้วยกระบังลมที่ถูกต้อง</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        นั่งหลังตรงหรือนอนหงายชันเข่า วางมือหนึ่งบนหน้าอกและอีกมือบนหน้าท้อง สูดลมเข้าทางจมูกช้าๆ ให้รู้สึกว่าหน้าท้องป่องออก (หน้าอกขยับน้อยที่สุด) จากนั้นเป่าลมออกทางปากช้าๆ ให้หน้าท้องแฟบลง วิธีนี้ช่วยเพิ่มการแลกเปลี่ยนก๊าซออกซิเจนที่ปอดส่วนล่างได้ดีที่สุด
+                    </p>
+                </article>
+
+                <article class="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-sm space-y-3">
+                    <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-smog"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-900 text-base">การปกป้องปอดจากฝุ่น PM 2.5</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        ในวันที่ค่าฝุ่นเกิน 37.5 มคก./ลบ.ม. ควรหลีกเลี่ยงการออกกำลังกายกลางแจ้ง สวมหน้ากาก N95 เมื่อออกนอกอาคาร เปิดเครื่องฟอกอากาศภายในห้อง และดื่มน้ำสะอาดมากๆ เพื่อช่วยให้เยื่อบุทางเดินหายใจชุ่มชื้นและขับฝุ่นละอองได้ดีขึ้น
+                    </p>
+                </article>
+
+                <article class="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-sm space-y-3">
+                    <div class="w-11 h-11 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-heart-circle-check"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-900 text-base">การฟื้นฟูปอดหลังป่วย (Post-Infection / Long COVID)</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        เริ่มจากการฝึกหายใจแบบเบาๆ วันละ 5–10 นาที เช่น หายใจห่อปากต้านลม (Pursed-Lip) เพื่อลดอาการหอบเหนื่อย จากนั้นค่อยๆ เพิ่มระยะเวลาการฝึกทีละน้อยควบคู่กับการเดินช้าๆ และพักผ่อนให้เพียงพอ
+                    </p>
+                </article>
+
+                <article class="bg-white rounded-3xl border border-rose-200/80 p-5 sm:p-6 shadow-sm space-y-3">
+                    <div class="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-hospital"></i>
+                    </div>
+                    <h3 class="font-bold text-rose-900 text-base">สัญญาณเตือนที่ควรรีบพบแพทย์</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        หากมีอาการหอบเหนื่อยขณะพัก แน่นหน้าอกรุนแรง ไอเป็นเลือด ริมฝีปากหรือปลายนิ้วเขียวคล้ำ หรือวัดค่าออกซิเจนปลายนิ้ว (SpO2) ได้ต่ำกว่า <strong>95%</strong> ควรหยุดฝึกและรีบปรึกษาแพทย์ทันที
+                    </p>
+                </article>
+            </div>
+
+            <!-- Security & Cloud Database Quick Access Banner -->
+            <div class="bg-gradient-to-r from-emerald-50 to-teal-50 rounded-3xl border border-emerald-200/70 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <h3 class="font-bold text-emerald-900 text-sm sm:text-base flex items-center gap-2">
+                        <i class="fa-solid fa-shield-halved text-emerald-600"></i>
+                        <span>การจัดเก็บและซ่อนฐานข้อมูลด้วย Turso Cloud</span>
+                    </h3>
+                    <p class="text-xs text-emerald-800/80 leading-relaxed">
+                        เชื่อมต่อฐานข้อมูล Turso ผ่าน URL และ Token แบบซ่อนค่าในหน่วยความจำ หรือตั้งค่า Backend Proxy เพื่อซ่อนกุญแจลับไว้บนเซิร์ฟเวอร์ 100%
+                    </p>
+                </div>
+                <button onclick="openSecurityModal()" class="shrink-0 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-colors flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-database"></i>
+                    <span>เปิดหน้าเชื่อมต่อ Turso DB</span>
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== MOBILE BOTTOM NAVIGATION BAR ==================== -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-2 py-1.5 flex items-center justify-around shadow-lg">
+        <button onclick="switchTab('dashboard')" data-nav="dashboard" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-[11px] font-medium text-slate-500 transition-all">
+            <i class="fa-solid fa-house text-base mb-0.5"></i>
+            <span>หน้าหลัก</span>
+        </button>
+        <button onclick="switchTab('breathe')" data-nav="breathe" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-[11px] font-medium text-slate-500 transition-all">
+            <i class="fa-solid fa-wind text-base mb-0.5"></i>
+            <span>ฝึกหายใจ</span>
+        </button>
+        <button onclick="switchTab('game')" data-nav="game" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-[11px] font-medium text-slate-500 transition-all">
+            <i class="fa-solid fa-gamepad text-base mb-0.5"></i>
+            <span>เป่ากังหัน</span>
+        </button>
+        <button onclick="switchTab('stats')" data-nav="stats" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-[11px] font-medium text-slate-500 transition-all">
+            <i class="fa-solid fa-chart-line text-base mb-0.5"></i>
+            <span>สถิติ</span>
+        </button>
+        <button onclick="switchTab('knowledge')" data-nav="knowledge" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-[11px] font-medium text-slate-500 transition-all">
+            <i class="fa-solid fa-book-medical text-base mb-0.5"></i>
+            <span>ความรู้</span>
+        </button>
+    </nav>
+
+    <!-- ==================== MODAL 1: BORG SCALE POST-EXERCISE RATING ==================== -->
+    <div id="borg-modal" onclick="if(event.target === this) closeBorgModal()" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-5">
+            <div class="text-center space-y-1.5">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900">ฝึกหายใจเสร็จสมบูรณ์!</h3>
+                <p class="text-xs text-slate-500">กรุณาประเมินระดับความเหนื่อยหลังฝึก (Borg Scale 0–10) เพื่อบันทึกสถิติ</p>
+            </div>
+
+            <div class="space-y-3">
+                <div class="flex items-center justify-between text-xs font-semibold text-slate-600">
+                    <span>0 (ไม่เหนื่อยเลย)</span>
+                    <span class="text-lg font-bold text-brand-600" id="borg-slider-val">2</span>
+                    <span>10 (เหนื่อยมาก)</span>
+                </div>
+                <input type="range" id="borg-slider" min="0" max="10" value="2" oninput="updateBorgPreview(this.value)"
+                    class="w-full accent-brand-600 cursor-pointer">
+                <p id="borg-preview-text" class="text-center text-xs font-semibold text-emerald-700 bg-emerald-50 py-1.5 rounded-xl">
+                    ระดับ 2: สบายมาก หายใจคล่อง
+                </p>
+            </div>
+
+            <div class="flex gap-2.5">
+                <button type="button" onclick="closeBorgModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition-colors">
+                    ข้าม
+                </button>
+                <button type="button" onclick="confirmSaveBreathing()" class="flex-1 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-md transition-colors">
+                    บันทึกผลการฝึก
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 2: USER PROFILE MODAL ==================== -->
+    <div id="profile-modal" onclick="if(event.target === this) closeProfileModal()" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center">
+                        <i class="fa-solid fa-user-pen"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base leading-tight">ข้อมูลส่วนตัวและสุขภาพปอด</h3>
+                        <p class="text-[11px] text-slate-500">ใช้คำนวณเกณฑ์มาตรฐานสมรรถภาพปอด (PEF)</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeProfileModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form onsubmit="saveUserProfile(event)" class="space-y-3 text-sm">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อผู้ใช้งาน</label>
+                    <input type="text" id="input-name" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+
+                <div class="grid grid-cols-3 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">อายุ (ปี)</label>
+                        <input type="number" id="input-age" min="5" max="110" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">ส่วนสูง (ซม.)</label>
+                        <input type="number" id="input-height" min="90" max="230" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">เพศ</label>
+                        <select id="input-gender" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <option value="male">ชาย</option>
+                            <option value="female">หญิง</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">กลุ่มผู้ใช้งาน / สภาพร่างกาย</label>
+                    <select id="input-condition" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        <option value="บุคคลทั่วไป / ป้องกัน PM 2.5">บุคคลทั่วไป / ป้องกัน PM 2.5</option>
+                        <option value="พักฟื้นหลังป่วย / Long COVID">พักฟื้นหลังป่วย / Long COVID</option>
+                        <option value="ผู้ป่วยหอบหืด / โรคทางเดินหายใจเรื้อรัง">ผู้ป่วยหอบหืด / โรคทางเดินหายใจเรื้อรัง</option>
+                        <option value="ผู้สูงอายุ ฝึกเสริมกล้ามเนื้อหายใจ">ผู้สูงอายุ ฝึกเสริมกล้ามเนื้อหายใจ</option>
+                        <option value="นักกีฬา / นักร้อง เพิ่มความจุปอด">นักกีฬา / นักร้อง เพิ่มความจุปอด</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">เป้าหมายการฝึก</label>
+                    <input type="text" id="input-goal" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+
+                <div class="flex gap-2.5 pt-2">
+                    <button type="button" onclick="closeProfileModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition-colors">
+                        ยกเลิก
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-md transition-colors">
+                        บันทึกข้อมูล
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 3: TURSO CLOUD DB & SECURITY MODAL ==================== -->
+    <div id="security-modal" onclick="if(event.target === this) closeSecurityModal()" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg shrink-0">
+                        <i class="fa-solid fa-database"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base leading-tight">เชื่อมต่อ Turso Cloud DB</h3>
+                        <p class="text-[11px] text-slate-500">เชื่อมต่อฐานข้อมูล libSQL และระบบซ่อน URL / Token</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeSecurityModal()" aria-label="ปิดหน้าต่าง" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center transition-colors">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Connection Status Banner -->
+            <div id="turso-status-box" class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span id="turso-status-dot" class="w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0"></span>
+                    <div class="min-w-0">
+                        <p id="turso-status-title" class="text-xs sm:text-sm font-bold text-slate-800 truncate">ยังไม่ได้เชื่อมต่อ (โหมดออฟไลน์ชั่วคราว)</p>
+                        <p id="turso-status-sub" class="text-[11px] text-slate-500 truncate">ข้อมูลจะเก็บเฉพาะในหน่วยความจำจนกว่าจะเชื่อม Turso</p>
+                    </div>
+                </div>
+                <button type="button" id="turso-sync-now-btn" onclick="manualSyncTurso()" class="hidden shrink-0 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-colors flex items-center gap-1.5">
+                    <i class="fa-solid fa-rotate"></i>
+                    <span>ซิงค์</span>
+                </button>
+            </div>
+
+            <!-- Modal Tabs: Connect vs Production Guide -->
+            <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-2xl text-xs font-semibold">
+                <button type="button" id="turso-tab-connect" onclick="switchTursoModalTab('connect')" class="py-2 rounded-xl bg-white text-brand-700 shadow-sm transition-all">
+                    <i class="fa-solid fa-plug mr-1"></i>ตั้งค่าการเชื่อมต่อ
+                </button>
+                <button type="button" id="turso-tab-guide" onclick="switchTursoModalTab('guide')" class="py-2 rounded-xl text-slate-600 hover:text-slate-900 transition-all">
+                    <i class="fa-solid fa-shield-halved mr-1"></i>วิธีซ่อน Token (Production)
+                </button>
+            </div>
+
+            <!-- PANEL 1: CONNECTION SETUP -->
+            <div id="turso-panel-connect" class="space-y-4">
+                <!-- Connection Mode Switcher -->
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" id="mode-btn-direct" onclick="setTursoMode('direct')" class="text-left p-3 rounded-2xl border-2 border-brand-500 bg-brand-50/70 transition-all">
+                        <div class="flex items-center gap-1.5 text-brand-700 font-bold text-xs">
+                            <i class="fa-solid fa-key"></i>
+                            <span>เชื่อมตรง (ซ่อนใน RAM)</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-1 leading-snug">กรอก URL + Token สำหรับทดสอบทันที ล้างช่องอัตโนมัติ</p>
+                    </button>
+                    <button type="button" id="mode-btn-proxy" onclick="setTursoMode('proxy')" class="text-left p-3 rounded-2xl border-2 border-slate-200 bg-white hover:border-slate-300 transition-all">
+                        <div class="flex items-center gap-1.5 text-emerald-700 font-bold text-xs">
+                            <i class="fa-solid fa-server"></i>
+                            <span>ผ่าน Backend Proxy</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-1 leading-snug">ซ่อน Token ใน .env บนเซิร์ฟเวอร์ 100% (แนะนำใช้งานจริง)</p>
+                    </button>
+                </div>
+
+                <!-- Form A: Direct Connection (Private Closure RAM Storage) -->
+                <form id="turso-direct-form" onsubmit="handleConnectTurso(event)" autocomplete="off" class="space-y-3 text-sm">
+                    <div>
+                        <label for="turso-url-input" class="block text-xs font-semibold text-slate-700 mb-1">
+                            Turso Database URL <span class="text-slate-400 font-normal">(libsql://... หรือ https://...)</span>
+                        </label>
+                        <div class="relative">
+                            <input type="password" id="turso-url-input" autocomplete="off" spellcheck="false"
+                                placeholder="libsql://your-db-name.turso.io"
+                                class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <button type="button" onclick="toggleSecretField('turso-url-input', 'turso-url-eye')" aria-label="แสดงหรือซ่อน URL"
+                                class="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg text-slate-400 hover:bg-slate-100 flex items-center justify-center">
+                                <i id="turso-url-eye" class="fa-solid fa-eye text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="turso-token-input" class="block text-xs font-semibold text-slate-700 mb-1">
+                            Turso Auth Token <span class="text-slate-400 font-normal">(ซ่อนอัตโนมัติหลังเชื่อมต่อ)</span>
+                        </label>
+                        <div class="relative">
+                            <input type="password" id="turso-token-input" autocomplete="off" spellcheck="false"
+                                placeholder="eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9..."
+                                class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <button type="button" onclick="toggleSecretField('turso-token-input', 'turso-token-eye')" aria-label="แสดงหรือซ่อน Token"
+                                class="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg text-slate-400 hover:bg-slate-100 flex items-center justify-center">
+                                <i id="turso-token-eye" class="fa-solid fa-eye text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-amber-50 border border-amber-200/70 text-[11px] text-amber-900 leading-relaxed">
+                        <i class="fa-solid fa-lock text-amber-600 mr-1"></i>
+                        <strong>กลไกซ่อนข้อมูล:</strong> URL และ Token จะถูกเก็บใน <strong>Private Closure (RAM ชั่วคราว)</strong> ไม่บันทึกลง LocalStorage/Cookies ไม่โผล่ในโค้ดหรือหน้าจอ และจะถูกล้างทิ้งทันทีเมื่อปิดหน้าเว็บ
+                    </div>
+
+                    <div class="flex flex-wrap gap-2 pt-1">
+                        <button type="submit" id="turso-connect-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-brand-600 to-emerald-600 hover:from-brand-700 hover:to-emerald-700 text-white font-semibold text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-link"></i>
+                            <span>เชื่อมต่อและสร้างตาราง Turso</span>
+                        </button>
+                        <button type="button" id="turso-disconnect-btn" onclick="handleDisconnectTurso()" class="hidden py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold text-xs sm:text-sm transition-colors">
+                            ตัดการเชื่อมต่อ
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Form B: Backend Proxy Mode (Zero Token on Client) -->
+                <form id="turso-proxy-form" onsubmit="handleConnectProxy(event)" autocomplete="off" class="hidden space-y-3 text-sm">
+                    <div>
+                        <label for="turso-proxy-input" class="block text-xs font-semibold text-slate-700 mb-1">
+                            Backend Proxy API URL <span class="text-slate-400 font-normal">(ไม่ต้องกรอก Token ที่นี่)</span>
+                        </label>
+                        <input type="url" id="turso-proxy-input" autocomplete="off"
+                            placeholder="https://your-app.vercel.app/api/turso"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200/70 text-[11px] text-emerald-900 leading-relaxed">
+                        <i class="fa-solid fa-shield-check text-emerald-600 mr-1"></i>
+                        <strong>ปลอดภัยสูงสุดสำหรับใช้งานจริง:</strong> แอปฝั่งผู้ใช้จะเรียกไปยัง Proxy API เท่านั้น โดย URL จริงและ Token ของ Turso จะถูกซ่อนอยู่ในตัวแปร <code class="px-1 py-0.5 bg-white rounded">.env</code> บนเซิร์ฟเวอร์ 100%
+                    </div>
+
+                    <div class="flex flex-wrap gap-2 pt-1">
+                        <button type="submit" id="turso-proxy-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-server"></i>
+                            <span>เชื่อมต่อผ่าน Proxy Server</span>
+                        </button>
+                        <button type="button" id="turso-proxy-disconnect-btn" onclick="handleDisconnectTurso()" class="hidden py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold text-xs sm:text-sm transition-colors">
+                            ตัดการเชื่อมต่อ
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- PANEL 2: PRODUCTION SECURITY GUIDE & CODE -->
+            <div id="turso-panel-guide" class="hidden space-y-3">
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs text-slate-600 space-y-1.5 leading-relaxed">
+                    <p class="font-bold text-slate-800">ขั้นตอนซ่อน URL และ Token ของ Turso บน Production:</p>
+                    <ol class="list-decimal list-inside space-y-1">
+                        <li>คัดลอกโค้ดด้านล่างไปสร้างไฟล์ <code class="px-1 py-0.5 bg-slate-200/80 rounded text-slate-800">api/turso.js</code> บน Vercel หรือ Node.js Server</li>
+                        <li>ตั้งค่า Environment Variables (<code class="px-1 py-0.5 bg-slate-200/80 rounded text-slate-800">TURSO_DATABASE_URL</code> และ <code class="px-1 py-0.5 bg-slate-200/80 rounded text-slate-800">TURSO_AUTH_TOKEN</code>) บนเซิร์ฟเวอร์</li>
+                        <li>นำลิงก์ Proxy API ที่ได้มากรอกในโหมด <strong>"ผ่าน Backend Proxy"</strong> ของแอปนี้</li>
+                    </ol>
+                </div>
+
+                <div class="relative">
+                    <div class="flex items-center justify-between bg-slate-800 text-slate-200 px-3.5 py-2 rounded-t-2xl text-xs">
+                        <span class="font-mono">api/turso.js</span>
+                        <button type="button" onclick="copyProxyTemplate()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold transition-colors flex items-center gap-1">
+                            <i class="fa-regular fa-copy"></i>
+                            <span>คัดลอกโค้ด</span>
+                        </button>
+                    </div>
+                    <pre id="proxy-code-preview" class="bg-slate-900 text-emerald-300 p-3.5 rounded-b-2xl text-[11px] font-mono overflow-x-auto max-h-56 leading-relaxed"></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== CUSTOM TOAST NOTIFICATION ==================== -->
+    <div id="toast-container" class="fixed top-4 right-4 z-[60] flex flex-col gap-2 pointer-events-none max-w-xs w-full"></div>
+
+    <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+    <script>
+        /**
+         * ============================================================================
+         * 1. APPLICATION STATE (In-Memory Database Simulation)
+         * ============================================================================
+         */
+        const appState = {
+            activeTab: 'dashboard',
+            soundEnabled: true,
+            reminderEnabled: true,
+            user: {
+                name: 'คุณสมชาย ใจดี',
+                age: 32,
+                height: 172,
+                gender: 'male',
+                condition: 'บุคคลทั่วไป / ป้องกัน PM 2.5',
+                goal: 'ฟื้นฟูและเพิ่มความจุปอด',
+                streak: 4
+            },
+            // Sample initial history so charts & logs look rich immediately
+            logs: [
+                { id: 1, date: '6 วันก่อน', type: 'hold', title: 'ทดสอบกลั้นหายใจ', value: 28.0, unit: 'วิ', pef: 370, holdSec: 28.0, mins: 1.5, borg: 4 },
+                { id: 2, date: '5 วันก่อน', type: 'breathe', title: 'หายใจด้วยกระบังลม (4 รอบ)', value: 4, unit: 'รอบ', pef: 385, holdSec: 30.5, mins: 3.0, borg: 3 },
+                { id: 3, date: '4 วันก่อน', type: 'game', title: 'เกมเป่ากังหันลม', value: 395, unit: 'L/m', pef: 395, holdSec: 32.0, mins: 2.0, borg: 3 },
+                { id: 4, date: '3 วันก่อน', type: 'breathe', title: 'หายใจห่อปากต้านลม (5 รอบ)', value: 5, unit: 'รอบ', pef: 405, holdSec: 34.0, mins: 3.5, borg: 2 },
+                { id: 5, date: '2 วันก่อน', type: 'hold', title: 'ทดสอบกลั้นหายใจ', value: 36.2, unit: 'วิ', pef: 412, holdSec: 36.2, mins: 1.5, borg: 3 },
+                { id: 6, date: 'วันนี้', type: 'game', title: 'เกมเป่ากังหันลม', value: 420, unit: 'L/m', pef: 420, holdSec: 38.5, mins: 3.0, borg: 3 }
+            ]
+        };
+
+        /**
+         * Breathing Exercise Presets Library
+         */
+        const breathingModes = {
+            diaphragmatic: {
+                id: 'diaphragmatic',
+                name: 'กระบังลม (Diaphragmatic)',
+                shortTitle: 'หายใจด้วยกระบังลม',
+                badge: 'เข้า 4 วิ • ออก 6 วิ',
+                desc: 'วางมือบนหน้าท้อง สูดลมเข้าทางจมูกให้ท้องป่อง แล้วค่อยๆ ผ่อนลมออกช้าๆ เพื่อขยายปอดส่วนล่าง',
+                icon: 'fa-lungs',
+                color: 'teal',
+                phases: [
+                    { name: 'หายใจเข้าลึกๆ', duration: 4, scale: 1.18, ringColor: '#14b8a6', tone: 440 },
+                    { name: 'ค่อยๆ เป่าลมออก', duration: 6, scale: 0.72, ringColor: '#0ea5e9', tone: 330 }
+                ]
+            },
+            pursed: {
+                id: 'pursed',
+                name: 'เป่าปากต้านลม (Pursed-Lip)',
+                shortTitle: 'หายใจห่อปากต้านลม',
+                badge: 'เข้า 2 วิ • ออก 4 วิ',
+                desc: 'สูดลมเข้าทางจมูก 2 วินาที แล้วห่อปากเหมือนเป่าเทียน ค่อยๆ ผ่อนลมออกยาวๆ 4 วินาที ลดอาการเหนื่อยหอบ',
+                icon: 'fa-wind',
+                color: 'sky',
+                phases: [
+                    { name: 'สูดเข้าทางจมูก', duration: 2, scale: 1.15, ringColor: '#0ea5e9', tone: 480 },
+                    { name: 'ห่อปากเป่าออกช้าๆ', duration: 4, scale: 0.72, ringColor: '#14b8a6', tone: 320 }
+                ]
+            },
+            relax478: {
+                id: 'relax478',
+                name: 'สูตร 4-7-8 ผ่อนคลาย',
+                shortTitle: 'หายใจ 4-7-8 เพิ่มความอึด',
+                badge: 'เข้า 4 • กลั้น 7 • ออก 8 วิ',
+                desc: 'เพิ่มความอึดของปอดและช่วยระบบประสาทผ่อนคลาย ลดความเครียด เหมาะสำหรับฝึกก่อนนอน',
+                icon: 'fa-moon',
+                color: 'indigo',
+                phases: [
+                    { name: 'หายใจเข้าทางจมูก', duration: 4, scale: 1.18, ringColor: '#6366f1', tone: 440 },
+                    { name: 'กลั้นหายใจนิ่งๆ', duration: 7, scale: 1.18, ringColor: '#f59e0b', tone: 523 },
+                    { name: 'ผ่อนลมออกทางปาก', duration: 8, scale: 0.72, ringColor: '#14b8a6', tone: 330 }
+                ]
+            },
+            box: {
+                id: 'box',
+                name: 'Box Breathing (นักกีฬา)',
+                shortTitle: 'Box Breathing 4-4-4-4',
+                badge: 'เข้า 4 • กลั้น 4 • ออก 4 • พัก 4',
+                desc: 'เทคนิคควบคุมจังหวะลมหายใจให้สม่ำเสมอ เพิ่มสมาธิและความทนทานของระบบทางเดินหายใจ',
+                icon: 'fa-cube',
+                color: 'emerald',
+                phases: [
+                    { name: 'หายใจเข้า', duration: 4, scale: 1.18, ringColor: '#10b981', tone: 440 },
+                    { name: 'กลั้นหายใจ', duration: 4, scale: 1.18, ringColor: '#f59e0b', tone: 523 },
+                    { name: 'หายใจออก', duration: 4, scale: 0.72, ringColor: '#0ea5e9', tone: 349 },
+                    { name: 'พักปอดว่าง', duration: 4, scale: 0.72, ringColor: '#94a3b8', tone: 293 }
+                ]
+            }
+        };
+
+        /**
+         * ============================================================================
+         * 2. AUDIO SYNTHESIZER (Gentle Web Audio Chime - No External Files)
+         * ============================================================================
+         */
+        let audioCtx = null;
+        function playChime(freq = 440, duration = 0.25) {
+            if (!appState.soundEnabled) return;
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    audioCtx = new AudioContextClass();
+                }
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+                gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.12, audioCtx.currentTime + 0.04);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (err) {
+                // Gracefully ignore audio context errors in restricted environments
+            }
+        }
+
+        function toggleSound() {
+            appState.soundEnabled = !appState.soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            const label = document.getElementById('sound-label');
+            if (appState.soundEnabled) {
+                icon.className = 'fa-solid fa-volume-high text-brand-600';
+                label.textContent = 'เสียงนำจังหวะ: เปิด';
+                playChime(523, 0.2);
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark text-slate-400';
+                label.textContent = 'เสียงนำจังหวะ: ปิด';
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 3. TOAST NOTIFICATIONS (Replaces alert/confirm)
+         * ============================================================================
+         */
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const styles = {
+                success: 'bg-emerald-600 text-white',
+                info: 'bg-slate-800 text-white',
+                warning: 'bg-amber-500 text-white'
+            };
+            const icons = {
+                success: 'fa-circle-check',
+                info: 'fa-circle-info',
+                warning: 'fa-triangle-exclamation'
+            };
+            toast.className = `${styles[type] || styles.info} px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-xs sm:text-sm font-medium pointer-events-auto transition-all duration-300 translate-y-2 opacity-0`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-base shrink-0"></i><span>${message}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        /**
+         * ============================================================================
+         * 4. NAVIGATION & TAB MANAGEMENT
+         * ============================================================================
+         */
+        function switchTab(tabId) {
+            appState.activeTab = tabId;
+
+            // Hide all tabs & show target
+            document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById(`tab-${tabId}`);
+            if (target) target.classList.remove('hidden');
+
+            // Desktop sidebar active state
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.nav === tabId) {
+                    btn.className = 'nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-semibold bg-brand-50 text-brand-700 shadow-sm transition-all';
+                } else {
+                    btn.className = 'nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 transition-all';
+                }
+            });
+
+            // Mobile bottom bar active state
+            document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+                if (btn.dataset.nav === tabId) {
+                    btn.className = 'mobile-nav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-[11px] font-semibold text-brand-600 bg-brand-50/80 transition-all';
+                } else {
+                    btn.className = 'mobile-nav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-[11px] font-medium text-slate-500 transition-all';
+                }
+            });
+
+            // Resize windmill canvas if entering game tab
+            if (tabId === 'game') {
+                setTimeout(resizeWindmillCanvas, 50);
+            }
+            if (tabId === 'stats') {
+                renderStatsTab();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function startPresetBreathing(modeKey) {
+            selectBreathingMode(modeKey);
+            switchTab('breathe');
+        }
+
+        /**
+         * ============================================================================
+         * 5. GUIDED BREATHING ENGINE
+         * ============================================================================
+         */
+        const breathState = {
+            modeKey: 'diaphragmatic',
+            isRunning: false,
+            targetCycles: 4,
+            currentCycle: 0,
+            phaseIndex: 0,
+            phaseStartTime: 0,
+            elapsedBeforePause: 0,
+            rafId: null,
+            sessionSeconds: 0
+        };
+
+        function renderBreathingModeCards() {
+            const container = document.getElementById('breathing-mode-cards');
+            container.innerHTML = Object.values(breathingModes).map(mode => {
+                const isActive = mode.id === breathState.modeKey;
+                return `
+                    <button onclick="selectBreathingMode('${mode.id}')"
+                        class="text-left p-3.5 sm:p-4 rounded-2xl border transition-all ${isActive
+                            ? 'bg-brand-50/90 border-brand-500 ring-2 ring-brand-500/20 shadow-sm'
+                            : 'bg-white border-slate-200/80 hover:border-brand-300 hover:bg-slate-50'}">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <div class="w-8 h-8 rounded-xl ${isActive ? 'bg-brand-500 text-white' : 'bg-slate-100 text-slate-600'} flex items-center justify-center text-sm">
+                                <i class="fa-solid ${mode.icon}"></i>
+                            </div>
+                            ${isActive ? '<span class="w-2.5 h-2.5 rounded-full bg-brand-500"></span>' : ''}
+                        </div>
+                        <h4 class="font-bold text-xs sm:text-sm text-slate-900 leading-snug">${mode.name}</h4>
+                        <p class="text-[11px] text-slate-500 mt-0.5">${mode.badge}</p>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectBreathingMode(modeKey) {
+            if (breathState.isRunning) resetBreathingSession();
+            breathState.modeKey = modeKey;
+            const mode = breathingModes[modeKey];
+            document.getElementById('active-mode-badge').textContent = mode.badge;
+            document.getElementById('active-mode-title').textContent = mode.shortTitle;
+            document.getElementById('active-mode-desc').textContent = mode.desc;
+            renderBreathingModeCards();
+            updateBreathingIdleUI();
+        }
+
+        function adjustTargetCycles(delta) {
+            if (breathState.isRunning) return;
+            breathState.targetCycles = Math.max(2, Math.min(10, breathState.targetCycles + delta));
+            document.getElementById('breath-cycle-total').textContent = breathState.targetCycles;
+        }
+
+        function updateBreathingIdleUI() {
+            document.getElementById('breath-phase-text').textContent = 'พร้อมเริ่มฝึก';
+            document.getElementById('breath-countdown').textContent = '--';
+            document.getElementById('breath-cycle-current').textContent = breathState.currentCycle;
+            document.getElementById('breath-cycle-total').textContent = breathState.targetCycles;
+            document.getElementById('breath-orb').style.transform = 'scale(0.75)';
+            document.getElementById('breath-progress-ring').style.strokeDashoffset = '678.58';
+        }
+
+        function toggleBreathingSession() {
+            if (breathState.isRunning) {
+                // Pause
+                breathState.isRunning = false;
+                breathState.elapsedBeforePause += (performance.now() - breathState.phaseStartTime) / 1000;
+                cancelAnimationFrame(breathState.rafId);
+                document.getElementById('breath-btn-icon').className = 'fa-solid fa-play';
+                document.getElementById('breath-btn-label').textContent = 'ฝึกต่อ';
+                document.getElementById('breath-phase-text').textContent = 'หยุดพักชั่วคราว';
+            } else {
+                // Start or Resume
+                breathState.isRunning = true;
+                if (breathState.currentCycle === 0) {
+                    breathState.currentCycle = 1;
+                    breathState.phaseIndex = 0;
+                    breathState.elapsedBeforePause = 0;
+                    breathState.sessionSeconds = 0;
+                    const firstPhase = breathingModes[breathState.modeKey].phases[0];
+                    playChime(firstPhase.tone, 0.25);
+                }
+                breathState.phaseStartTime = performance.now();
+                document.getElementById('breath-btn-icon').className = 'fa-solid fa-pause';
+                document.getElementById('breath-btn-label').textContent = 'หยุดชั่วคราว';
+                breathLoop();
+            }
+        }
+
+        function breathLoop() {
+            if (!breathState.isRunning) return;
+            const mode = breathingModes[breathState.modeKey];
+            const phase = mode.phases[breathState.phaseIndex];
+            const now = performance.now();
+            const elapsed = breathState.elapsedBeforePause + (now - breathState.phaseStartTime) / 1000;
+            const remaining = Math.max(0, phase.duration - elapsed);
+            const progress = Math.min(1, elapsed / phase.duration);
+
+            // Update UI text
+            document.getElementById('breath-phase-text').textContent = phase.name;
+            document.getElementById('breath-countdown').textContent = Math.ceil(remaining);
+            document.getElementById('breath-cycle-current').textContent = breathState.currentCycle;
+
+            // Update Progress SVG Ring (circumference ~ 678.58)
+            const ring = document.getElementById('breath-progress-ring');
+            ring.style.stroke = phase.ringColor;
+            ring.style.strokeDashoffset = (678.58 * (1 - progress)).toFixed(2);
+
+            // Smooth Orb Scaling based on previous scale -> target scale
+            const prevIndex = (breathState.phaseIndex - 1 + mode.phases.length) % mode.phases.length;
+            const startScale = (breathState.currentCycle === 1 && breathState.phaseIndex === 0)
+                ? 0.72
+                : mode.phases[prevIndex].scale;
+            const currentScale = startScale + (phase.scale - startScale) * progress;
+            document.getElementById('breath-orb').style.transform = `scale(${currentScale.toFixed(3)})`;
+
+            // Phase complete check
+            if (elapsed >= phase.duration) {
+                breathState.sessionSeconds += phase.duration;
+                breathState.phaseIndex++;
+                breathState.elapsedBeforePause = 0;
+                breathState.phaseStartTime = now;
+
+                if (breathState.phaseIndex >= mode.phases.length) {
+                    breathState.phaseIndex = 0;
+                    if (breathState.currentCycle >= breathState.targetCycles) {
+                        // Session Finished!
+                        finishBreathingSession();
+                        return;
+                    }
+                    breathState.currentCycle++;
+                }
+
+                // Play tone for next phase
+                const nextPhase = mode.phases[breathState.phaseIndex];
+                playChime(nextPhase.tone, 0.25);
+            }
+
+            breathState.rafId = requestAnimationFrame(breathLoop);
+        }
+
+        function resetBreathingSession() {
+            breathState.isRunning = false;
+            cancelAnimationFrame(breathState.rafId);
+            breathState.currentCycle = 0;
+            breathState.phaseIndex = 0;
+            breathState.elapsedBeforePause = 0;
+            document.getElementById('breath-btn-icon').className = 'fa-solid fa-play';
+            document.getElementById('breath-btn-label').textContent = 'เริ่มฝึกหายใจ';
+            updateBreathingIdleUI();
+        }
+
+        function finishBreathingSession() {
+            breathState.isRunning = false;
+            cancelAnimationFrame(breathState.rafId);
+            playChime(660, 0.35);
+            setTimeout(() => playChime(880, 0.4), 180);
+
+            document.getElementById('breath-phase-text').textContent = 'สำเร็จครบทุกอบ!';
+            document.getElementById('breath-countdown').textContent = '✓';
+            document.getElementById('breath-btn-icon').className = 'fa-solid fa-play';
+            document.getElementById('breath-btn-label').textContent = 'ฝึกใหม่อีกครั้ง';
+
+            // Open Borg Scale Modal
+            document.getElementById('borg-slider').value = 2;
+            updateBorgPreview(2);
+            document.getElementById('borg-modal').classList.remove('hidden');
+        }
+
+        function updateBorgPreview(val) {
+            const v = parseInt(val, 10);
+            document.getElementById('borg-slider-val').textContent = v;
+            const preview = document.getElementById('borg-preview-text');
+            if (v <= 2) {
+                preview.textContent = `ระดับ ${v}: สบายมาก หายใจคล่อง`;
+                preview.className = 'text-center text-xs font-semibold text-emerald-700 bg-emerald-50 py-1.5 rounded-xl';
+            } else if (v <= 4) {
+                preview.textContent = `ระดับ ${v}: เหนื่อยเล็กน้อยถึงปานกลาง (เหมาะสม)`;
+                preview.className = 'text-center text-xs font-semibold text-sky-700 bg-sky-50 py-1.5 rounded-xl';
+            } else if (v <= 6) {
+                preview.textContent = `ระดับ ${v}: เหนื่อยค่อนข้างมาก ควรพักสักครู่`;
+                preview.className = 'text-center text-xs font-semibold text-amber-700 bg-amber-50 py-1.5 rounded-xl';
+            } else {
+                preview.textContent = `ระดับ ${v}: เหนื่อยมาก แนะนำให้พักผ่อนและลดระดับท่าฝึก`;
+                preview.className = 'text-center text-xs font-semibold text-rose-700 bg-rose-50 py-1.5 rounded-xl';
+            }
+        }
+
+        function closeBorgModal() {
+            document.getElementById('borg-modal').classList.add('hidden');
+            resetBreathingSession();
+        }
+
+        function confirmSaveBreathing() {
+            const borg = parseInt(document.getElementById('borg-slider').value, 10);
+            const mode = breathingModes[breathState.modeKey];
+            const mins = Math.max(0.5, +(breathState.sessionSeconds / 60).toFixed(1));
+            const lastLog = appState.logs[appState.logs.length - 1];
+
+            const newLog = {
+                id: Date.now(),
+                date: 'เมื่อสักครู่',
+                type: 'breathe',
+                title: `${mode.shortTitle} (${breathState.targetCycles} รอบ)`,
+                value: breathState.targetCycles,
+                unit: 'รอบ',
+                pef: lastLog ? lastLog.pef : 400,
+                holdSec: lastLog ? lastLog.holdSec : 35,
+                mins: mins,
+                borg: borg
+            };
+            appState.logs.push(newLog);
+
+            closeBorgModal();
+            updateDashboardUI();
+            syncNewLogToTurso(newLog);
+            showToast(`บันทึกการฝึก ${mode.shortTitle} เรียบร้อยแล้ว!`, 'success');
+        }
+
+        /**
+         * ============================================================================
+         * 6. WINDMILL BLOW GAME (Real Microphone + Fallback Hold Simulation)
+         * ============================================================================
+         */
+        const gameState = {
+            micActive: false,
+            micStream: null,
+            analyser: null,
+            dataArray: null,
+            simBlowing: false,
+            blowForce: 0, // 0 to 100
+            bladeAngle: 0,
+            angularVelocity: 0.015,
+            score: 0,
+            blowDuration: 0,
+            peakFlow: 0,
+            particles: [],
+            clouds: [
+                { x: 0.15, y: 0.22, s: 1.0, speed: 0.00025 },
+                { x: 0.65, y: 0.16, s: 0.8, speed: 0.00018 },
+                { x: 0.85, y: 0.30, s: 0.65, speed: 0.0003 }
+            ],
+            lastFrameTime: performance.now()
+        };
+
+        function switchGameSubTab(sub) {
+            const wPanel = document.getElementById('subtab-windmill');
+            const hPanel = document.getElementById('subtab-hold');
+            const wBtn = document.getElementById('subtab-windmill-btn');
+            const hBtn = document.getElementById('subtab-hold-btn');
+
+            if (sub === 'windmill') {
+                wPanel.classList.remove('hidden');
+                hPanel.classList.add('hidden');
+                wBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-brand-700 shadow-sm';
+                hBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+                setTimeout(resizeWindmillCanvas, 50);
+            } else {
+                wPanel.classList.add('hidden');
+                hPanel.classList.remove('hidden');
+                hBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-brand-700 shadow-sm';
+                wBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+                if (gameState.micActive) stopMicrophone();
+            }
+        }
+
+        async function toggleMicrophone() {
+            if (gameState.micActive) {
+                stopMicrophone();
+                return;
+            }
+            try {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    throw new Error('เบราว์เซอร์ไม่รองรับไมโครโฟน');
+                }
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AudioContextClass();
+                const source = ctx.createMediaStreamSource(stream);
+                const analyser = ctx.createAnalyser();
+                analyser.fftSize = 256;
+                source.connect(analyser);
+
+                gameState.micStream = stream;
+                gameState.analyser = analyser;
+                gameState.dataArray = new Uint8Array(analyser.frequencyBinCount);
+                gameState.micActive = true;
+
+                document.getElementById('mic-btn-icon').className = 'fa-solid fa-microphone-slash';
+                document.getElementById('mic-btn-text').textContent = 'ปิดไมโครโฟน';
+                document.getElementById('mic-status-badge').textContent = 'ไมโครโฟนทำงานอยู่: เป่าลมใกล้ๆ ไมค์ได้เลย!';
+                document.getElementById('mic-toggle-btn').classList.replace('from-brand-500', 'from-rose-500');
+                document.getElementById('mic-toggle-btn').classList.replace('to-teal-600', 'to-rose-600');
+                showToast('เปิดไมโครโฟนแล้ว ลองเป่าลมใส่ไมค์ได้เลย!', 'success');
+            } catch (err) {
+                showToast('ไม่สามารถเปิดไมโครโฟนได้ กรุณาใช้ปุ่ม "กดค้างเพื่อจำลองการเป่าลม" แทน', 'warning');
+                document.getElementById('mic-status-badge').textContent = 'ใช้ปุ่ม "กดค้างเพื่อจำลองการเป่าลม" ด้านล่างแทนได้ทันที';
+            }
+        }
+
+        function stopMicrophone() {
+            if (gameState.micStream) {
+                gameState.micStream.getTracks().forEach(t => t.stop());
+            }
+            gameState.micActive = false;
+            gameState.micStream = null;
+            gameState.analyser = null;
+            document.getElementById('mic-btn-icon').className = 'fa-solid fa-microphone';
+            document.getElementById('mic-btn-text').textContent = 'เปิดไมโครโฟนเพื่อเป่าลมจริง';
+            document.getElementById('mic-status-badge').textContent = 'พร้อมเป่าลม: กดเปิดไมโครโฟน หรือกดปุ่มจำลองค้างไว้';
+            document.getElementById('mic-toggle-btn').classList.replace('from-rose-500', 'from-brand-500');
+            document.getElementById('mic-toggle-btn').classList.replace('to-rose-600', 'to-teal-600');
+        }
+
+        function startSimBlow(e) {
+            if (e) e.preventDefault();
+            gameState.simBlowing = true;
+            document.getElementById('mic-status-badge').textContent = 'กำลังเป่าลม... รักษาความสม่ำเสมอไว้!';
+        }
+
+        function stopSimBlow() {
+            gameState.simBlowing = false;
+            if (!gameState.micActive) {
+                document.getElementById('mic-status-badge').textContent = 'พร้อมเป่าลม: กดเปิดไมโครโฟน หรือกดปุ่มจำลองค้างไว้';
+            }
+        }
+
+        function resetWindmillGame() {
+            gameState.score = 0;
+            gameState.blowDuration = 0;
+            gameState.peakFlow = 0;
+            document.getElementById('game-score').textContent = '0';
+            document.getElementById('game-duration').textContent = '0.0';
+            document.getElementById('game-peak-flow').textContent = '0';
+            showToast('รีเซ็ตคะแนนเกมเป่ากังหันลมแล้ว', 'info');
+        }
+
+        function saveWindmillResult() {
+            if (gameState.peakFlow < 50) {
+                showToast('กรุณาเป่าลมให้กังหันหมุนก่อนบันทึกผลครับ', 'warning');
+                return;
+            }
+            const lastLog = appState.logs[appState.logs.length - 1];
+            const newLog = {
+                id: Date.now(),
+                date: 'เมื่อสักครู่',
+                type: 'game',
+                title: `เกมเป่ากังหันลม (${gameState.blowDuration.toFixed(1)} วิ)`,
+                value: gameState.peakFlow,
+                unit: 'L/m',
+                pef: gameState.peakFlow,
+                holdSec: lastLog ? lastLog.holdSec : 35,
+                mins: Math.max(0.5, +(gameState.blowDuration / 60).toFixed(1)),
+                borg: 3
+            };
+            appState.logs.push(newLog);
+            updateDashboardUI();
+            syncNewLogToTurso(newLog);
+            showToast(`บันทึกพลังเป่าสูงสุด ${gameState.peakFlow} L/min ลงสถิติแล้ว!`, 'success');
+        }
+
+        function resizeWindmillCanvas() {
+            const container = document.getElementById('windmill-container');
+            const canvas = document.getElementById('windmill-canvas');
+            if (!container || !canvas) return;
+            const rect = container.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) return;
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+        }
+
+        function animateWindmill(now) {
+            const dt = Math.min(0.05, (now - gameState.lastFrameTime) / 1000);
+            gameState.lastFrameTime = now;
+
+            // 1. Sample Input Force
+            let targetForce = 0;
+            if (gameState.micActive && gameState.analyser) {
+                gameState.analyser.getByteTimeDomainData(gameState.dataArray);
+                let sumSquares = 0;
+                for (let i = 0; i < gameState.dataArray.length; i++) {
+                    const normalized = (gameState.dataArray[i] - 128) / 128;
+                    sumSquares += normalized * normalized;
+                }
+                const rms = Math.sqrt(sumSquares / gameState.dataArray.length);
+                // Map microphone RMS to 0-100 blow force (threshold 0.03 to ignore quiet room noise)
+                targetForce = rms > 0.03 ? Math.min(100, (rms - 0.03) * 420) : 0;
+            }
+            if (gameState.simBlowing) {
+                // Realistic organic simulated blow wave between 72% - 92%
+                targetForce = Math.max(targetForce, 82 + Math.sin(now * 0.008) * 10);
+            }
+
+            // Smooth force interpolation
+            gameState.blowForce += (targetForce - gameState.blowForce) * 0.16;
+            if (gameState.blowForce < 0.5) gameState.blowForce = 0;
+
+            // Update Physics & Score
+            const targetVel = 0.015 + (gameState.blowForce / 100) * 0.28;
+            gameState.angularVelocity += (targetVel - gameState.angularVelocity) * 0.08;
+            gameState.bladeAngle += gameState.angularVelocity;
+
+            if (gameState.blowForce > 18 && appState.activeTab === 'game') {
+                gameState.blowDuration += dt;
+                gameState.score += Math.round(gameState.blowForce * dt * 1.5);
+                const estPEF = Math.round(180 + (gameState.blowForce / 100) * 340);
+                if (estPEF > gameState.peakFlow) gameState.peakFlow = estPEF;
+
+                // Spawn wind streak particles
+                if (Math.random() < gameState.blowForce / 120) {
+                    gameState.particles.push({
+                        x: -0.05,
+                        y: 0.18 + Math.random() * 0.55,
+                        len: 25 + Math.random() * 45,
+                        speed: 0.4 + (gameState.blowForce / 100) * 0.9,
+                        alpha: 0.35 + Math.random() * 0.4
+                    });
+                }
+            }
+
+            // Update HUD DOM efficiently
+            if (appState.activeTab === 'game') {
+                const forceRounded = Math.round(gameState.blowForce);
+                document.getElementById('blow-force-pct').textContent = `${forceRounded}%`;
+                document.getElementById('blow-force-bar').style.width = `${forceRounded}%`;
+                document.getElementById('game-score').textContent = gameState.score;
+                document.getElementById('game-duration').textContent = gameState.blowDuration.toFixed(1);
+                document.getElementById('game-peak-flow').textContent = gameState.peakFlow;
+                drawWindmillScene(dt);
+            }
+
+            requestAnimationFrame(animateWindmill);
+        }
+
+        function drawWindmillScene(dt) {
+            const canvas = document.getElementById('windmill-canvas');
+            if (!canvas || canvas.width === 0) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            const dpr = window.devicePixelRatio || 1;
+
+            ctx.clearRect(0, 0, w, h);
+
+            // Soft Sun
+            ctx.beginPath();
+            ctx.arc(w * 0.85, h * 0.2, 26 * dpr, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(254, 240, 138, 0.85)';
+            ctx.fill();
+
+            // Drifting Clouds
+            gameState.clouds.forEach(c => {
+                c.x += c.speed * (1 + gameState.blowForce * 0.08);
+                if (c.x > 1.15) c.x = -0.15;
+                const cx = c.x * w;
+                const cy = c.y * h;
+                const r = 18 * c.s * dpr;
+                ctx.fillStyle = 'rgba(255,255,255,0.85)';
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.arc(cx + r * 0.9, cy - r * 0.25, r * 0.85, 0, Math.PI * 2);
+                ctx.arc(cx + r * 1.7, cy, r * 0.75, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Rolling Green Hills
+            ctx.fillStyle = '#34d399';
+            ctx.beginPath();
+            ctx.ellipse(w * 0.25, h * 1.02, w * 0.5, h * 0.24, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#10b981';
+            ctx.beginPath();
+            ctx.ellipse(w * 0.75, h * 1.04, w * 0.55, h * 0.26, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Wind Particles
+            for (let i = gameState.particles.length - 1; i >= 0; i--) {
+                const p = gameState.particles[i];
+                p.x += p.speed * dt;
+                if (p.x > 1.1) {
+                    gameState.particles.splice(i, 1);
+                    continue;
+                }
+                ctx.strokeStyle = `rgba(255, 255, 255, ${p.alpha})`;
+                ctx.lineWidth = 2.5 * dpr;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(p.x * w, p.y * h);
+                ctx.lineTo(p.x * w + p.len * dpr, p.y * h);
+                ctx.stroke();
+            }
+
+            // Windmill Tower (Centered)
+            const centerX = w * 0.5;
+            const hubY = h * 0.44;
+            const baseY = h * 0.88;
+
+            ctx.fillStyle = '#f8fafc';
+            ctx.beginPath();
+            ctx.moveTo(centerX - 10 * dpr, hubY);
+            ctx.lineTo(centerX + 10 * dpr, hubY);
+            ctx.lineTo(centerX + 24 * dpr, baseY);
+            ctx.lineTo(centerX - 24 * dpr, baseY);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1.5 * dpr;
+            ctx.stroke();
+
+            // Little Tower Door
+            ctx.fillStyle = '#0f766e';
+            ctx.beginPath();
+            ctx.roundRect(centerX - 7 * dpr, baseY - 22 * dpr, 14 * dpr, 22 * dpr, [7 * dpr, 7 * dpr, 0, 0]);
+            ctx.fill();
+
+            // Rotating Blades (4 colorful sleek blades)
+            ctx.save();
+            ctx.translate(centerX, hubY);
+            ctx.rotate(gameState.bladeAngle);
+
+            const bladeLen = Math.min(w, h) * 0.32;
+            const bladeColors = ['#0d9488', '#0284c7', '#14b8a6', '#38bdf8'];
+            for (let i = 0; i < 4; i++) {
+                ctx.save();
+                ctx.rotate((Math.PI / 2) * i);
+                ctx.fillStyle = bladeColors[i];
+                ctx.beginPath();
+                ctx.moveTo(0, -4 * dpr);
+                ctx.quadraticCurveTo(bladeLen * 0.5, -18 * dpr, bladeLen, -3 * dpr);
+                ctx.lineTo(bladeLen, 5 * dpr);
+                ctx.quadraticCurveTo(bladeLen * 0.4, 8 * dpr, 0, 4 * dpr);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // Center Hub Cap
+            ctx.beginPath();
+            ctx.arc(0, 0, 11 * dpr, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+            ctx.lineWidth = 3 * dpr;
+            ctx.strokeStyle = '#0f766e';
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        /**
+         * ============================================================================
+         * 7. BREATH-HOLD BASELINE TEST
+         * ============================================================================
+         */
+        const holdState = {
+            running: false,
+            startTime: 0,
+            elapsed: 0,
+            rafId: null
+        };
+
+        function toggleHoldTest() {
+            const btn = document.getElementById('hold-action-btn');
+            const icon = document.getElementById('hold-btn-icon');
+            const label = document.getElementById('hold-btn-label');
+            const saveBtn = document.getElementById('hold-save-btn');
+            const resultBox = document.getElementById('hold-result-box');
+            const pulseBg = document.getElementById('hold-pulse-bg');
+
+            if (!holdState.running) {
+                holdState.running = true;
+                holdState.startTime = performance.now();
+                holdState.elapsed = 0;
+                resultBox.classList.add('hidden');
+                saveBtn.classList.add('hidden');
+                icon.className = 'fa-solid fa-stop';
+                label.textContent = 'หยุดจับเวลา (ปล่อยลมหายใจ)';
+                btn.classList.replace('from-sky-500', 'from-rose-500');
+                btn.classList.replace('to-brand-500', 'to-rose-600');
+                pulseBg.classList.add('animate-ping');
+                playChime(440, 0.2);
+                holdLoop();
+            } else {
+                holdState.running = false;
+                cancelAnimationFrame(holdState.rafId);
+                icon.className = 'fa-solid fa-rotate-right';
+                label.textContent = 'ทดสอบใหม่อีกครั้ง';
+                btn.classList.replace('from-rose-500', 'from-sky-500');
+                btn.classList.replace('to-rose-600', 'to-brand-500');
+                pulseBg.classList.remove('animate-ping');
+                playChime(587, 0.25);
+
+                // Evaluate result
+                const sec = holdState.elapsed;
+                const badge = document.getElementById('hold-rating-badge');
+                const desc = document.getElementById('hold-rating-desc');
+                if (sec < 20) {
+                    badge.textContent = 'ควรพัฒนาเพิ่มเติม';
+                    badge.className = 'px-2.5 py-0.5 rounded-full bg-amber-500 text-white text-xs font-bold';
+                    desc.textContent = `ทำได้ ${sec.toFixed(1)} วินาที แนะนำให้ฝึกหายใจด้วยกระบังลมวันละ 5 นาทีอย่างสม่ำเสมอ`;
+                } else if (sec <= 40) {
+                    badge.textContent = 'เกณฑ์มาตรฐานดี';
+                    badge.className = 'px-2.5 py-0.5 rounded-full bg-sky-600 text-white text-xs font-bold';
+                    desc.textContent = `ทำได้ ${sec.toFixed(1)} วินาที ปอดของคุณอยู่ในเกณฑ์ปกติ ลองฝึกสูตร 4-7-8 เพื่อเพิ่มความอึด`;
+                } else {
+                    badge.textContent = 'ปอดแข็งแรงดีเยี่ยม';
+                    badge.className = 'px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-xs font-bold';
+                    desc.textContent = `ยอดเยี่ยมมาก! ทำได้ ${sec.toFixed(1)} วินาที สมรรถภาพความทนทานของปอดอยู่ในระดับสูง`;
+                }
+                resultBox.classList.remove('hidden');
+                if (sec >= 2) saveBtn.classList.remove('hidden');
+            }
+        }
+
+        function holdLoop() {
+            if (!holdState.running) return;
+            holdState.elapsed = (performance.now() - holdState.startTime) / 1000;
+            document.getElementById('hold-timer-display').textContent = holdState.elapsed.toFixed(1).padStart(4, '0');
+            holdState.rafId = requestAnimationFrame(holdLoop);
+        }
+
+        function saveHoldResult() {
+            const sec = +holdState.elapsed.toFixed(1);
+            const lastLog = appState.logs[appState.logs.length - 1];
+            const newLog = {
+                id: Date.now(),
+                date: 'เมื่อสักครู่',
+                type: 'hold',
+                title: 'ทดสอบกลั้นหายใจ',
+                value: sec,
+                unit: 'วิ',
+                pef: lastLog ? lastLog.pef : 400,
+                holdSec: sec,
+                mins: Math.max(0.5, +(sec / 60).toFixed(1)),
+                borg: 2
+            };
+            appState.logs.push(newLog);
+            document.getElementById('hold-save-btn').classList.add('hidden');
+            updateDashboardUI();
+            syncNewLogToTurso(newLog);
+            showToast(`บันทึกสถิติกลั้นหายใจ ${sec} วินาที เรียบร้อยแล้ว!`, 'success');
+        }
+
+        /**
+         * ============================================================================
+         * 8. DASHBOARD, STATS CHART & PROFILE RENDERING
+         * ============================================================================
+         */
+        function computeRefPEF() {
+            // Educational reference estimate based on age, height, gender
+            const { age, height, gender } = appState.user;
+            const base = gender === 'male' ? (height * 3.1 - age * 2.1) : (height * 2.4 - age * 1.6);
+            const low = Math.max(260, Math.round(base - 55));
+            const high = Math.max(340, Math.round(base + 55));
+            return `${low}-${high}`;
+        }
+
+        function updateDashboardUI() {
+            const { user, logs } = appState;
+            const initial = user.name.replace(/^คุณ/, '').trim().charAt(0) || 'ส';
+
+            // User Identity
+            document.getElementById('sidebar-avatar').textContent = initial;
+            document.getElementById('mobile-avatar').textContent = initial;
+            document.getElementById('sidebar-username').textContent = user.name;
+            document.getElementById('sidebar-goal').textContent = user.goal;
+            document.getElementById('dash-username').textContent = user.name;
+            document.getElementById('dash-condition-badge').textContent = user.condition;
+            document.getElementById('dash-streak').textContent = user.streak;
+            document.getElementById('dash-ref-pef').textContent = computeRefPEF();
+
+            // Compute Metrics
+            const todayMins = logs
+                .filter(l => l.date === 'วันนี้' || l.date === 'เมื่อสักครู่')
+                .reduce((acc, l) => acc + l.mins, 0);
+            const goalPct = Math.min(100, Math.round((todayMins / 5) * 100));
+            const bestHold = Math.max(...logs.map(l => l.holdSec || 0));
+            const bestPEF = Math.max(...logs.map(l => l.pef || 0));
+            const latestBorg = logs[logs.length - 1]?.borg || 2;
+
+            document.getElementById('dash-today-mins').textContent = todayMins.toFixed(1);
+            document.getElementById('dash-goal-pct').textContent = `${goalPct}%`;
+            document.getElementById('dash-goal-ring').style.strokeDashoffset = (264 * (1 - goalPct / 100)).toFixed(1);
+            document.getElementById('dash-best-hold').textContent = bestHold.toFixed(1);
+            document.getElementById('dash-best-pef').textContent = bestPEF;
+            document.getElementById('dash-last-borg').textContent = latestBorg;
+            document.getElementById('dash-total-sessions').textContent = logs.length;
+        }
+
+        function renderStatsTab() {
+            const recent = appState.logs.slice(-7);
+            const chartContainer = document.getElementById('stats-chart-container');
+            const maxPEF = Math.max(500, ...recent.map(r => r.pef));
+            const maxHold = Math.max(50, ...recent.map(r => r.holdSec));
+
+            // Render Dual-Bar Responsive Chart
+            chartContainer.innerHTML = recent.map(item => {
+                const pefHeight = Math.max(12, Math.round((item.pef / maxPEF) * 145));
+                const holdHeight = Math.max(12, Math.round((item.holdSec / maxHold) * 145));
+                return `
+                    <div class="flex-1 flex flex-col items-center gap-2 group">
+                        <div class="flex items-end gap-1.5 h-40">
+                            <div class="relative flex flex-col items-center">
+                                <span class="text-[10px] font-bold text-brand-700 mb-1 opacity-80 group-hover:opacity-100">${item.pef}</span>
+                                <div class="w-4 sm:w-6 rounded-t-lg bg-gradient-to-t from-brand-600 to-brand-400 transition-all duration-500" style="height: ${pefHeight}px"></div>
+                            </div>
+                            <div class="relative flex flex-col items-center">
+                                <span class="text-[10px] font-bold text-sky-700 mb-1 opacity-80 group-hover:opacity-100">${item.holdSec}</span>
+                                <div class="w-4 sm:w-6 rounded-t-lg bg-gradient-to-t from-sky-500 to-sky-300 transition-all duration-500" style="height: ${holdHeight}px"></div>
+                            </div>
+                        </div>
+                        <span class="text-[10px] sm:text-xs text-slate-500 truncate max-w-[60px]">${item.date}</span>
+                    </div>
+                `;
+            }).join('');
+
+            // Render Achievements / Badges
+            const totalSessions = appState.logs.length;
+            const bestHold = Math.max(...appState.logs.map(l => l.holdSec));
+            const bestPEF = Math.max(...appState.logs.map(l => l.pef));
+            const badges = [
+                { title: 'ก้าวแรกปอดแกร่ง', desc: 'ฝึกครบ 5 ครั้ง', unlocked: totalSessions >= 5, icon: 'fa-lungs', color: 'brand' },
+                { title: 'จ้าวแห่งสายลม', desc: 'เป่าแรงเกิน 400 L/m', unlocked: bestPEF >= 400, icon: 'fa-wind', color: 'sky' },
+                { title: 'ปอดเหล็ก 40 วิ', desc: 'กลั้นหายใจเกิน 40 วิ', unlocked: bestHold >= 40, icon: 'fa-stopwatch', color: 'amber' },
+                { title: 'วินัยยอดเยี่ยม', desc: 'ฝึกครบ 10 ครั้ง', unlocked: totalSessions >= 10, icon: 'fa-trophy', color: 'violet' }
+            ];
+
+            document.getElementById('badges-grid').innerHTML = badges.map(b => `
+                <div class="p-3.5 rounded-2xl border ${b.unlocked ? 'bg-slate-50 border-brand-200' : 'bg-slate-50/50 border-slate-100 opacity-55'} flex flex-col items-center text-center">
+                    <div class="w-11 h-11 rounded-2xl ${b.unlocked ? 'bg-brand-100 text-brand-600' : 'bg-slate-200 text-slate-400'} flex items-center justify-center text-lg mb-2">
+                        <i class="fa-solid ${b.icon}"></i>
+                    </div>
+                    <p class="text-xs font-bold text-slate-800">${b.title}</p>
+                    <p class="text-[10px] text-slate-500 mt-0.5">${b.desc}</p>
+                    <span class="mt-2 px-2 py-0.5 rounded-full text-[10px] font-semibold ${b.unlocked ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-500'}">
+                        ${b.unlocked ? 'ปลดล็อกแล้ว' : 'ยังไม่ปลดล็อก'}
+                    </span>
+                </div>
+            `).join('');
+
+            // Render History Logs
+            document.getElementById('log-count-badge').textContent = `${appState.logs.length} รายการ`;
+            const iconMap = {
+                breathe: { icon: 'fa-lungs', bg: 'bg-brand-50 text-brand-600' },
+                game: { icon: 'fa-fan', bg: 'bg-amber-50 text-amber-600' },
+                hold: { icon: 'fa-stopwatch', bg: 'bg-sky-50 text-sky-600' }
+            };
+
+            document.getElementById('history-log-list').innerHTML = [...appState.logs].reverse().map(log => {
+                const style = iconMap[log.type] || iconMap.breathe;
+                return `
+                    <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl ${style.bg} flex items-center justify-center shrink-0">
+                                <i class="fa-solid ${style.icon}"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-sm font-semibold text-slate-800 truncate">${log.title}</p>
+                                <p class="text-xs text-slate-500">${log.date} • ความเหนื่อย Borg ${log.borg}/10</p>
+                            </div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <p class="text-sm font-bold text-brand-700">${log.value} <span class="text-xs font-normal text-slate-500">${log.unit}</span></p>
+                            <p class="text-[11px] text-slate-400">${log.mins} นาที</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Profile Modal Handlers
+        function openProfileModal() {
+            document.getElementById('input-name').value = appState.user.name;
+            document.getElementById('input-age').value = appState.user.age;
+            document.getElementById('input-height').value = appState.user.height;
+            document.getElementById('input-gender').value = appState.user.gender;
+            document.getElementById('input-condition').value = appState.user.condition;
+            document.getElementById('input-goal').value = appState.user.goal;
+            document.getElementById('profile-modal').classList.remove('hidden');
+        }
+
+        function closeProfileModal() {
+            document.getElementById('profile-modal').classList.add('hidden');
+        }
+
+        function saveUserProfile(e) {
+            e.preventDefault();
+            appState.user.name = document.getElementById('input-name').value.trim() || 'ผู้ใช้งาน';
+            appState.user.age = parseInt(document.getElementById('input-age').value, 10) || 30;
+            appState.user.height = parseInt(document.getElementById('input-height').value, 10) || 170;
+            appState.user.gender = document.getElementById('input-gender').value;
+            appState.user.condition = document.getElementById('input-condition').value;
+            appState.user.goal = document.getElementById('input-goal').value.trim() || 'พัฒนาสมรรถภาพปอด';
+
+            closeProfileModal();
+            updateDashboardUI();
+            syncProfileToTurso(appState.user);
+            showToast('อัปเดตข้อมูลผู้ใช้งานและเกณฑ์ปอดอ้างอิงแล้ว!', 'success');
+        }
+
+        /**
+         * ============================================================================
+         * 8.5 TURSO CLOUD SERVICE (Private Closure Keeps URL & Token Hidden from Window)
+         * ============================================================================
+         */
+        const tursoService = (() => {
+            // Private variables: inaccessible from DevTools global scope (window)
+            let _mode = 'direct'; // 'direct' | 'proxy'
+            let _httpUrl = '';
+            let _authToken = '';
+            let _proxyUrl = '';
+            let _connected = false;
+            let _lastSync = '';
+
+            // Convert JS values into Turso Hrana HTTP v2 typed arguments
+            function toHranaArg(val) {
+                if (val === null || val === undefined) return { type: 'null' };
+                if (typeof val === 'number') {
+                    if (Number.isInteger(val)) return { type: 'integer', value: String(val) };
+                    return { type: 'float', value: val };
+                }
+                return { type: 'text', value: String(val) };
+            }
+
+            // Convert Hrana v2 cols + rows into standard JS objects
+            function parseRows(execResult) {
+                if (!execResult || !execResult.cols || !execResult.rows) return [];
+                return execResult.rows.map(row => {
+                    const obj = {};
+                    execResult.cols.forEach((col, i) => {
+                        const cell = row[i];
+                        if (!cell || cell.type === 'null') {
+                            obj[col.name] = null;
+                        } else if (cell.type === 'integer' || cell.type === 'float') {
+                            obj[col.name] = Number(cell.value);
+                        } else {
+                            obj[col.name] = cell.value;
+                        }
+                    });
+                    return obj;
+                });
+            }
+
+            // Normalize libsql:// or https:// into Turso HTTP Pipeline URL
+            function normalizeTursoUrl(rawUrl) {
+                let clean = rawUrl.trim().replace(/\/+$/, '');
+                if (clean.startsWith('libsql://')) {
+                    clean = 'https://' + clean.slice('libsql://'.length);
+                } else if (clean.startsWith('wss://')) {
+                    clean = 'https://' + clean.slice('wss://'.length);
+                } else if (!clean.startsWith('https://') && !clean.startsWith('http://')) {
+                    clean = 'https://' + clean;
+                }
+                return clean.endsWith('/v2/pipeline') ? clean : `${clean}/v2/pipeline`;
+            }
+
+            // Send SQL pipeline batch to Turso directly or via hidden Backend Proxy
+            async function executePipeline(statements) {
+                const payload = {
+                    requests: [
+                        ...statements.map(s => ({
+                            type: 'execute',
+                            stmt: {
+                                sql: s.sql,
+                                args: (s.args || []).map(toHranaArg)
+                            }
+                        })),
+                        { type: 'close' }
+                    ]
+                };
+
+                const endpoint = _mode === 'proxy' ? _proxyUrl : _httpUrl;
+                const headers = { 'Content-Type': 'application/json' };
+                if (_mode === 'direct') {
+                    headers['Authorization'] = `Bearer ${_authToken}`;
+                }
+
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    const errBody = await response.text().catch(() => '');
+                    throw new Error(`HTTP ${response.status}: ${errBody || 'เชื่อมต่อ Turso ไม่สำเร็จ'}`);
+                }
+
+                const data = await response.json();
+                if (!data || !Array.isArray(data.results)) {
+                    throw new Error('รูปแบบข้อมูลตอบกลับจาก Turso ไม่ถูกต้อง');
+                }
+
+                // Check for SQL errors in pipeline
+                for (const res of data.results) {
+                    if (res.type === 'error') {
+                        throw new Error(res.error?.message || 'เกิดข้อผิดพลาดในคำสั่ง SQL');
+                    }
+                }
+                return data.results.map(r => r.response?.result || null);
+            }
+
+            // Create necessary tables in Turso if they do not exist
+            async function initSchema() {
+                await executePipeline([
+                    {
+                        sql: `CREATE TABLE IF NOT EXISTS lung_user_profile (
+                            id INTEGER PRIMARY KEY,
+                            name TEXT NOT NULL,
+                            age INTEGER NOT NULL,
+                            height INTEGER NOT NULL,
+                            gender TEXT NOT NULL,
+                            condition_text TEXT NOT NULL,
+                            goal TEXT NOT NULL,
+                            streak INTEGER NOT NULL DEFAULT 1,
+                            updated_at TEXT NOT NULL
+                        )`
+                    },
+                    {
+                        sql: `CREATE TABLE IF NOT EXISTS lung_training_logs (
+                            id INTEGER PRIMARY KEY,
+                            date_label TEXT NOT NULL,
+                            type TEXT NOT NULL,
+                            title TEXT NOT NULL,
+                            value REAL NOT NULL,
+                            unit TEXT NOT NULL,
+                            pef INTEGER NOT NULL,
+                            hold_sec REAL NOT NULL,
+                            mins REAL NOT NULL,
+                            borg INTEGER NOT NULL,
+                            created_at TEXT NOT NULL
+                        )`
+                    }
+                ]);
+            }
+
+            async function pullAllData() {
+                const results = await executePipeline([
+                    { sql: 'SELECT * FROM lung_user_profile WHERE id = 1 LIMIT 1' },
+                    { sql: 'SELECT * FROM lung_training_logs ORDER BY id ASC LIMIT 50' }
+                ]);
+                const profiles = parseRows(results[0]);
+                const logs = parseRows(results[1]);
+                _lastSync = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+                return {
+                    profile: profiles.length ? profiles[0] : null,
+                    logs: logs.map(r => ({
+                        id: r.id,
+                        date: r.date_label,
+                        type: r.type,
+                        title: r.title,
+                        value: r.value,
+                        unit: r.unit,
+                        pef: r.pef,
+                        holdSec: r.hold_sec,
+                        mins: r.mins,
+                        borg: r.borg
+                    }))
+                };
+            }
+
+            async function saveProfile(user) {
+                if (!_connected) return;
+                await executePipeline([
+                    {
+                        sql: `INSERT INTO lung_user_profile (id, name, age, height, gender, condition_text, goal, streak, updated_at)
+                              VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?)
+                              ON CONFLICT(id) DO UPDATE SET
+                                name = excluded.name,
+                                age = excluded.age,
+                                height = excluded.height,
+                                gender = excluded.gender,
+                                condition_text = excluded.condition_text,
+                                goal = excluded.goal,
+                                streak = excluded.streak,
+                                updated_at = excluded.updated_at`,
+                        args: [user.name, user.age, user.height, user.gender, user.condition, user.goal, user.streak, new Date().toISOString()]
+                    }
+                ]);
+                _lastSync = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+            }
+
+            async function insertLog(log) {
+                if (!_connected) return;
+                await executePipeline([
+                    {
+                        sql: `INSERT OR REPLACE INTO lung_training_logs
+                              (id, date_label, type, title, value, unit, pef, hold_sec, mins, borg, created_at)
+                              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                        args: [log.id, log.date, log.type, log.title, log.value, log.unit, log.pef, log.holdSec, log.mins, log.borg, new Date().toISOString()]
+                    }
+                ]);
+                _lastSync = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+            }
+
+            return {
+                isConnected: () => _connected,
+                getMode: () => _mode,
+                getLastSync: () => _lastSync,
+                getMaskedHost: () => {
+                    try {
+                        const target = _mode === 'proxy' ? _proxyUrl : _httpUrl;
+                        const host = new URL(target).hostname;
+                        const parts = host.split('.');
+                        return parts.length > 2 ? `••••••.${parts.slice(-2).join('.')}` : '••••••';
+                    } catch {
+                        return '••••••';
+                    }
+                },
+                async connectDirect(rawUrl, rawToken) {
+                    _mode = 'direct';
+                    _httpUrl = normalizeTursoUrl(rawUrl);
+                    _authToken = rawToken.trim();
+                    _proxyUrl = '';
+                    try {
+                        await initSchema();
+                        _connected = true;
+                        return await pullAllData();
+                    } catch (err) {
+                        // Wipe credentials on failed connection
+                        _httpUrl = '';
+                        _authToken = '';
+                        _connected = false;
+                        throw err;
+                    }
+                },
+                async connectProxy(proxyUrl) {
+                    _mode = 'proxy';
+                    _proxyUrl = proxyUrl.trim();
+                    _httpUrl = '';
+                    _authToken = '';
+                    try {
+                        await initSchema();
+                        _connected = true;
+                        return await pullAllData();
+                    } catch (err) {
+                        _proxyUrl = '';
+                        _connected = false;
+                        throw err;
+                    }
+                },
+                disconnect() {
+                    // Securely wipe credentials from RAM
+                    _httpUrl = '';
+                    _authToken = '';
+                    _proxyUrl = '';
+                    _connected = false;
+                    _lastSync = '';
+                },
+                pullAllData,
+                saveProfile,
+                insertLog
+            };
+        })();
+
+        // Backend Proxy Template for users to copy and hide credentials in Server .env
+        const TURSO_PROXY_TEMPLATE = `// ไฟล์: api/turso.js (วางบน Vercel / Node.js)
+// ตั้งค่าตัวแปรลับใน .env (ห้าม Commit ขึ้น Git):
+//   TURSO_DATABASE_URL="libsql://your-db-org.turso.io"
+//   TURSO_AUTH_TOKEN="eyJhbGciOi..."
+
+export default async function handler(req, res) {
+  // อนุญาตเฉพาะ POST
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method Not Allowed' });
+  }
+
+  try {
+    // อ่าน URL และ Token จาก Server Environment (ซ่อนจาก Browser 100%)
+    const rawUrl = process.env.TURSO_DATABASE_URL || '';
+    const token = process.env.TURSO_AUTH_TOKEN || '';
+    const httpUrl = rawUrl.replace(/^libsql:\\/\\//, 'https://') + '/v2/pipeline';
+
+    const tursoRes = await fetch(httpUrl, {
+      method: 'POST',
+      headers: {
+        'Authorization': \`Bearer \${token}\`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(req.body)
+    });
+
+    const data = await tursoRes.json();
+    return res.status(tursoRes.status).json(data);
+  } catch (err) {
+    return res.status(500).json({ error: 'Turso Proxy Error' });
+  }
+}`;
+
+        let activeTursoUiMode = 'direct';
+
+        function openSecurityModal() {
+            const codePreview = document.getElementById('proxy-code-preview');
+            if (codePreview) {
+                codePreview.textContent = TURSO_PROXY_TEMPLATE;
+            }
+            updateTursoStatusUI();
+            const modal = document.getElementById('security-modal');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeSecurityModal() {
+            const modal = document.getElementById('security-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function switchTursoModalTab(tab) {
+            const connectTab = document.getElementById('turso-tab-connect');
+            const guideTab = document.getElementById('turso-tab-guide');
+            const connectPanel = document.getElementById('turso-panel-connect');
+            const guidePanel = document.getElementById('turso-panel-guide');
+
+            if (tab === 'connect') {
+                connectPanel?.classList.remove('hidden');
+                guidePanel?.classList.add('hidden');
+                if (connectTab) connectTab.className = 'py-2 rounded-xl bg-white text-brand-700 shadow-sm transition-all';
+                if (guideTab) guideTab.className = 'py-2 rounded-xl text-slate-600 hover:text-slate-900 transition-all';
+            } else {
+                connectPanel?.classList.add('hidden');
+                guidePanel?.classList.remove('hidden');
+                if (guideTab) guideTab.className = 'py-2 rounded-xl bg-white text-brand-700 shadow-sm transition-all';
+                if (connectTab) connectTab.className = 'py-2 rounded-xl text-slate-600 hover:text-slate-900 transition-all';
+            }
+        }
+
+        function setTursoMode(mode) {
+            activeTursoUiMode = mode;
+            const directBtn = document.getElementById('mode-btn-direct');
+            const proxyBtn = document.getElementById('mode-btn-proxy');
+            const directForm = document.getElementById('turso-direct-form');
+            const proxyForm = document.getElementById('turso-proxy-form');
+
+            if (mode === 'direct') {
+                directForm?.classList.remove('hidden');
+                proxyForm?.classList.add('hidden');
+                if (directBtn) directBtn.className = 'text-left p-3 rounded-2xl border-2 border-brand-500 bg-brand-50/70 transition-all';
+                if (proxyBtn) proxyBtn.className = 'text-left p-3 rounded-2xl border-2 border-slate-200 bg-white hover:border-slate-300 transition-all';
+            } else {
+                directForm?.classList.add('hidden');
+                proxyForm?.classList.remove('hidden');
+                if (proxyBtn) proxyBtn.className = 'text-left p-3 rounded-2xl border-2 border-emerald-500 bg-emerald-50/70 transition-all';
+                if (directBtn) directBtn.className = 'text-left p-3 rounded-2xl border-2 border-slate-200 bg-white hover:border-slate-300 transition-all';
+            }
+        }
+
+        function toggleSecretField(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            if (!input || !icon) return;
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fa-solid fa-eye-slash text-xs text-brand-600';
+            } else {
+                input.type = 'password';
+                icon.className = 'fa-solid fa-eye text-xs';
+            }
+        }
+
+        function updateTursoStatusUI() {
+            const connected = tursoService.isConnected();
+            const mode = tursoService.getMode();
+            const lastSync = tursoService.getLastSync();
+            const maskedHost = tursoService.getMaskedHost();
+
+            const sidebarDot = document.getElementById('sidebar-turso-dot');
+            const sidebarLabel = document.getElementById('sidebar-turso-label');
+            const mobileDot = document.getElementById('mobile-turso-dot');
+            const statusBox = document.getElementById('turso-status-box');
+            const statusDot = document.getElementById('turso-status-dot');
+            const statusTitle = document.getElementById('turso-status-title');
+            const statusSub = document.getElementById('turso-status-sub');
+            const syncBtn = document.getElementById('turso-sync-now-btn');
+            const disconnectDirectBtn = document.getElementById('turso-disconnect-btn');
+            const disconnectProxyBtn = document.getElementById('turso-proxy-disconnect-btn');
+
+            if (connected) {
+                if (sidebarDot) sidebarDot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+                if (sidebarLabel) sidebarLabel.textContent = 'Turso DB: เชื่อมต่อแล้ว';
+                if (mobileDot) mobileDot.className = 'absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white';
+                if (statusBox) statusBox.className = 'p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-3';
+                if (statusDot) statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0 animate-pulse';
+                if (statusTitle) statusTitle.textContent = mode === 'proxy'
+                    ? 'เชื่อมต่อ Turso ผ่าน Proxy แล้ว (ซ่อน Token 100%)'
+                    : 'เชื่อมต่อ Turso สำเร็จ (ซ่อน Token ใน RAM)';
+                if (statusSub) statusSub.textContent = `ปลายทาง: ${maskedHost} • ซิงค์ล่าสุด ${lastSync || 'เมื่อสักครู่'}`;
+                syncBtn?.classList.remove('hidden');
+                disconnectDirectBtn?.classList.remove('hidden');
+                disconnectProxyBtn?.classList.remove('hidden');
+            } else {
+                if (sidebarDot) sidebarDot.className = 'w-2 h-2 rounded-full bg-slate-400';
+                if (sidebarLabel) sidebarLabel.textContent = 'เชื่อมต่อ Turso DB';
+                if (mobileDot) mobileDot.className = 'absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-slate-400 border-2 border-white';
+                if (statusBox) statusBox.className = 'p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3';
+                if (statusDot) statusDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0';
+                if (statusTitle) statusTitle.textContent = 'ยังไม่ได้เชื่อมต่อ (โหมดออฟไลน์ชั่วคราว)';
+                if (statusSub) statusSub.textContent = 'ข้อมูลจะเก็บเฉพาะในหน่วยความจำจนกว่าจะเชื่อม Turso';
+                syncBtn?.classList.add('hidden');
+                disconnectDirectBtn?.classList.add('hidden');
+                disconnectProxyBtn?.classList.add('hidden');
+            }
+        }
+
+        async function applyCloudDataOrSeed(cloudData) {
+            if (cloudData.profile) {
+                appState.user.name = cloudData.profile.name;
+                appState.user.age = cloudData.profile.age;
+                appState.user.height = cloudData.profile.height;
+                appState.user.gender = cloudData.profile.gender;
+                appState.user.condition = cloudData.profile.condition_text;
+                appState.user.goal = cloudData.profile.goal;
+                appState.user.streak = cloudData.profile.streak;
+            } else {
+                await tursoService.saveProfile(appState.user);
+            }
+
+            if (cloudData.logs && cloudData.logs.length > 0) {
+                appState.logs = cloudData.logs;
+            } else {
+                for (const log of appState.logs) {
+                    await tursoService.insertLog(log);
+                }
+            }
+            updateDashboardUI();
+            if (appState.activeTab === 'stats') renderStatsTab();
+        }
+
+        async function handleConnectTurso(e) {
+            e.preventDefault();
+            const urlInput = document.getElementById('turso-url-input');
+            const tokenInput = document.getElementById('turso-token-input');
+            const btn = document.getElementById('turso-connect-btn');
+
+            const rawUrl = (urlInput?.value || '').trim();
+            const rawToken = (tokenInput?.value || '').trim();
+
+            if (!rawUrl || !rawToken) {
+                showToast('กรุณากรอกทั้ง Turso Database URL และ Auth Token ครับ', 'warning');
+                return;
+            }
+
+            const originalBtnHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>กำลังเชื่อมต่อและซ่อน Token...</span>';
+
+            try {
+                const cloudData = await tursoService.connectDirect(rawUrl, rawToken);
+
+                // Clear inputs immediately so credentials are never left visible in the DOM
+                if (urlInput) {
+                    urlInput.value = '';
+                    urlInput.type = 'password';
+                }
+                if (tokenInput) {
+                    tokenInput.value = '';
+                    tokenInput.type = 'password';
+                }
+                const urlEye = document.getElementById('turso-url-eye');
+                const tokenEye = document.getElementById('turso-token-eye');
+                if (urlEye) urlEye.className = 'fa-solid fa-eye text-xs';
+                if (tokenEye) tokenEye.className = 'fa-solid fa-eye text-xs';
+
+                await applyCloudDataOrSeed(cloudData);
+                updateTursoStatusUI();
+                showToast('เชื่อมต่อ Turso DB สำเร็จ! ล้างค่าจากหน้าจอและซ่อนใน RAM แล้ว', 'success');
+            } catch (err) {
+                updateTursoStatusUI();
+                showToast(`เชื่อมต่อ Turso ไม่สำเร็จ: ${err.message || 'ตรวจสอบ URL/Token อีกครั้ง'}`, 'warning');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalBtnHtml;
+            }
+        }
+
+        async function handleConnectProxy(e) {
+            e.preventDefault();
+            const proxyInput = document.getElementById('turso-proxy-input');
+            const btn = document.getElementById('turso-proxy-btn');
+            const proxyUrl = (proxyInput?.value || '').trim();
+
+            if (!proxyUrl) {
+                showToast('กรุณากรอกลิงก์ Backend Proxy API URL ครับ', 'warning');
+                return;
+            }
+
+            const originalBtnHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>กำลังเชื่อมต่อผ่าน Proxy...</span>';
+
+            try {
+                const cloudData = await tursoService.connectProxy(proxyUrl);
+                if (proxyInput) proxyInput.value = '';
+                await applyCloudDataOrSeed(cloudData);
+                updateTursoStatusUI();
+                showToast('เชื่อมต่อ Turso ผ่าน Backend Proxy สำเร็จแล้ว!', 'success');
+            } catch (err) {
+                updateTursoStatusUI();
+                showToast(`เชื่อมต่อ Proxy ไม่สำเร็จ: ${err.message || 'ตรวจสอบ URL ของเซิร์ฟเวอร์'}`, 'warning');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalBtnHtml;
+            }
+        }
+
+        function handleDisconnectTurso() {
+            tursoService.disconnect();
+            updateTursoStatusUI();
+            showToast('ตัดการเชื่อมต่อและล้าง Token ออกจากหน่วยความจำแล้ว', 'info');
+        }
+
+        async function manualSyncTurso() {
+            if (!tursoService.isConnected()) return;
+            const syncBtn = document.getElementById('turso-sync-now-btn');
+            if (syncBtn) syncBtn.disabled = true;
+            try {
+                const cloudData = await tursoService.pullAllData();
+                await applyCloudDataOrSeed(cloudData);
+                updateTursoStatusUI();
+                showToast('ซิงค์ข้อมูลกับ Turso Cloud ล่าสุดเรียบร้อยแล้ว!', 'success');
+            } catch (err) {
+                showToast(`ซิงค์ข้อมูลไม่สำเร็จ: ${err.message}`, 'warning');
+            } finally {
+                if (syncBtn) syncBtn.disabled = false;
+            }
+        }
+
+        async function syncNewLogToTurso(log) {
+            if (!tursoService.isConnected()) return;
+            try {
+                await tursoService.insertLog(log);
+                updateTursoStatusUI();
+            } catch (err) {
+                showToast('บันทึกในเครื่องแล้ว แต่ซิงค์ขึ้น Turso ไม่สำเร็จ', 'warning');
+            }
+        }
+
+        async function syncProfileToTurso(user) {
+            if (!tursoService.isConnected()) return;
+            try {
+                await tursoService.saveProfile(user);
+                updateTursoStatusUI();
+            } catch (err) {
+                showToast('อัปเดตในเครื่องแล้ว แต่ซิงค์โปรไฟล์ขึ้น Turso ไม่สำเร็จ', 'warning');
+            }
+        }
+
+        function copyProxyTemplate() {
+            try {
+                const textarea = document.createElement('textarea');
+                textarea.value = TURSO_PROXY_TEMPLATE;
+                textarea.setAttribute('readonly', '');
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showToast('คัดลอกโค้ด api/turso.js ลงคลิปบอร์ดแล้ว!', 'success');
+            } catch (err) {
+                showToast('ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาลากคลุมโค้ดเพื่อคัดลอก', 'warning');
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 9. DAILY REMINDER & APPLICATION INITIALIZATION
+         * ============================================================================
+         */
+        function toggleReminder() {
+            const checkbox = document.getElementById('reminder-toggle');
+            const status = document.getElementById('reminder-status');
+            appState.reminderEnabled = Boolean(checkbox?.checked);
+            if (appState.reminderEnabled) {
+                if (status) status.textContent = '08:00 น. & 19:30 น.';
+                showToast('เปิดการแจ้งเตือนฝึกหายใจประจำวันแล้ว', 'success');
+            } else {
+                if (status) status.textContent = 'ปิดการแจ้งเตือนชั่วคราว';
+                showToast('ปิดการแจ้งเตือนชั่วคราวแล้ว', 'info');
+            }
+        }
+
+        // Allow closing modals with Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeSecurityModal();
+                closeProfileModal();
+                closeBorgModal();
+            }
+        });
+
+        window.addEventListener('resize', resizeWindmillCanvas);
+
+        window.onload = function () {
+            renderBreathingModeCards();
+            selectBreathingMode('diaphragmatic');
+            updateDashboardUI();
+            updateTursoStatusUI();
+            switchTab('dashboard');
+            resizeWindmillCanvas();
+            requestAnimationFrame(animateWindmill);
+        };
+    </script>
+</body>
+</html>
